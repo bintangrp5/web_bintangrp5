@@ -1,0 +1,629 @@
+import { useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { portfolioData } from '../data/portfolioData';
+import cardFrontImg from '../assets/lanyard-front.jpg';
+import cardBackImg from '../assets/lanyard-back.jpg';
+
+function createRoundedRectPath(path, x, y, width, height, radius) {
+  const r = Math.min(radius, width / 2, height / 2);
+  path.moveTo(x + r, y);
+  path.lineTo(x + width - r, y);
+  path.quadraticCurveTo(x + width, y, x + width, y + r);
+  path.lineTo(x + width, y + height - r);
+  path.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+  path.lineTo(x + r, y + height);
+  path.quadraticCurveTo(x, y + height, x, y + height - r);
+  path.lineTo(x, y + r);
+  path.quadraticCurveTo(x, y, x + r, y);
+}
+
+function createRoundedRectShape(width, height, radius) {
+  const shape = new THREE.Shape();
+  createRoundedRectPath(shape, -width / 2, -height / 2, width, height, radius);
+  return shape;
+}
+
+function createHolePath(x, y, width, height, radius) {
+  const path = new THREE.Path();
+  const r = Math.min(radius, width / 2, height / 2);
+  // Clockwise path for Three.js shape holes
+  path.moveTo(x + r, y);
+  path.quadraticCurveTo(x, y, x, y + r);
+  path.lineTo(x, y + height - r);
+  path.quadraticCurveTo(x, y + height, x + r, y + height);
+  path.lineTo(x + width - r, y + height);
+  path.quadraticCurveTo(x + width, y + height, x + width, y + height - r);
+  path.lineTo(x + width, y + r);
+  path.quadraticCurveTo(x + width, y, x + width - r, y);
+  path.lineTo(x + r, y);
+  return path;
+}
+
+function createNormalizedRoundedCardGeo(width, height, radius) {
+  const shape = createRoundedRectShape(width, height, radius);
+  const geo = new THREE.ShapeGeometry(shape, 16);
+  const posAttr = geo.attributes.position;
+  const uvAttr = geo.attributes.uv;
+
+  for (let i = 0; i < posAttr.count; i += 1) {
+    const u = (posAttr.getX(i) + width / 2) / width;
+    const v = (posAttr.getY(i) + height / 2) / height;
+    uvAttr.setXY(i, u, v);
+  }
+  uvAttr.needsUpdate = true;
+  return geo;
+}
+
+function createStrapTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 1024;
+  const ctx = canvas.getContext('2d');
+
+  // Deep matte dark lanyard fabric
+  ctx.fillStyle = '#0c1326';
+  ctx.fillRect(0, 0, 256, 1024);
+
+  // Subtle woven fabric texture
+  ctx.fillStyle = 'rgba(44, 103, 237, 0.14)';
+  for (let y = 0; y < 1024; y += 16) {
+    ctx.fillRect(0, y, 256, 4);
+  }
+
+  // Border trim
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+  ctx.fillRect(8, 0, 6, 1024);
+  ctx.fillRect(242, 0, 6, 1024);
+
+  // Vertical brand text along the strap
+  ctx.save();
+  ctx.translate(128, 512);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '800 34px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const label = `${portfolioData.brand.fullName}   •   ${portfolioData.brand.terminalName}   •   `;
+  ctx.fillText(label, 0, 0);
+  ctx.restore();
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(1, 2.2);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function createFlatRibbonGeometry(curve, segments, halfWidth, twistEndAngle) {
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+
+  const points = curve.getPoints(segments);
+
+  for (let i = 0; i <= segments; i += 1) {
+    const t = i / segments;
+    const p = points[i];
+
+    const twist = Math.sin(twistEndAngle) * 0.55 * t;
+    const nx = Math.cos(twist) * halfWidth;
+    const nz = Math.sin(twist) * halfWidth;
+
+    positions.push(p.x - nx, p.y, p.z - nz);
+    positions.push(p.x + nx, p.y, p.z + nz);
+
+    uvs.push(0, t);
+    uvs.push(1, t);
+
+    if (i < segments) {
+      const a = i * 2;
+      const b = i * 2 + 1;
+      const c = (i + 1) * 2;
+      const d = (i + 1) * 2 + 1;
+      indices.push(a, b, c, b, d, c);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+export default function Lanyard3D() {
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const getSize = () => ({
+      w: container.clientWidth || window.innerWidth,
+      h: container.clientHeight || 680,
+    });
+
+    const getCameraZ = (w) => {
+      if (w < 420) return 11.2;
+      if (w < 768) return 10.3;
+      return 9.4;
+    };
+
+    const getRestLayout = (w, cam) => {
+      const isMobile = window.innerWidth < 768;
+      if (isMobile) {
+        return { x: 0, y: -0.4 };
+      }
+      const vFovRad = THREE.MathUtils.degToRad(cam.fov);
+      const visH = 2 * Math.tan(vFovRad / 2) * cam.position.z;
+      const visW = visH * cam.aspect;
+      const containerFrac = Math.min(1, 1240 / Math.max(w, 1));
+      return {
+        x: visW * containerFrac * 0.23,
+        y: -0.25,
+      };
+    };
+
+    let { w: width, h: height } = getSize();
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
+    camera.position.set(0, 0.35, getCameraZ(width));
+
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Lighting
+    const ambient = new THREE.AmbientLight(0xdbeafe, 1.55);
+    scene.add(ambient);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.35);
+    keyLight.position.set(4, 6, 7);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.PointLight(0x38bdf8, 4.2, 22);
+    rimLight.position.set(-2.5, 1.5, 5);
+    scene.add(rimLight);
+
+    const blueGlow = new THREE.PointLight(0x2c67ed, 3.2, 20);
+    blueGlow.position.set(5, -2, 4);
+    scene.add(blueGlow);
+
+    // Card + Plastic ID Holder + Clasp Assembly Group
+    const cardGroup = new THREE.Group();
+    scene.add(cardGroup);
+
+    const loader = new THREE.TextureLoader();
+    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const frontTex = loader.load(cardFrontImg);
+    frontTex.colorSpace = THREE.SRGBColorSpace;
+    frontTex.anisotropy = maxAniso;
+
+    const backTex = loader.load(cardBackImg);
+    backTex.colorSpace = THREE.SRGBColorSpace;
+    backTex.anisotropy = maxAniso;
+
+    const strapTex = createStrapTexture();
+
+    // Inner printed card dimensions matching exact 723x1024 artwork ratio
+    const innerW = 2.12;
+    const innerH = innerW * (1024 / 723);
+    const sideMargin = 0.085;
+    const bottomMargin = 0.085;
+    const topMargin = 0.27;
+
+    const outerW = innerW + sideMargin * 2;
+    const outerH = innerH + topMargin + bottomMargin;
+    const innerOffsetY = (bottomMargin - topMargin) / 2;
+
+    // 1. Outer molded dark-plastic ID card holder frame with top lanyard punch slot
+    const holderShape = createRoundedRectShape(outerW, outerH, 0.14);
+    const windowCutoutW = innerW - 0.012;
+    const windowCutoutH = innerH - 0.012;
+    holderShape.holes.push(
+      createHolePath(
+        -windowCutoutW / 2,
+        innerOffsetY - windowCutoutH / 2,
+        windowCutoutW,
+        windowCutoutH,
+        0.055
+      )
+    );
+    const slotW = 0.44;
+    const slotH = 0.082;
+    const slotY = outerH / 2 - topMargin * 0.5 - slotH / 2;
+    holderShape.holes.push(createHolePath(-slotW / 2, slotY, slotW, slotH, slotH / 2));
+
+    const holderDepth = 0.058;
+    const holderGeo = new THREE.ExtrudeGeometry(holderShape, {
+      depth: holderDepth,
+      bevelEnabled: true,
+      bevelThickness: 0.012,
+      bevelSize: 0.012,
+      bevelSegments: 4,
+      curveSegments: 16,
+    });
+    holderGeo.translate(0, 0, -holderDepth / 2);
+
+    const holderMat = new THREE.MeshPhysicalMaterial({
+      color: 0x101622,
+      roughness: 0.24,
+      metalness: 0.12,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.14,
+      reflectivity: 0.9,
+    });
+    const holderMesh = new THREE.Mesh(holderGeo, holderMat);
+    cardGroup.add(holderMesh);
+
+    // Subtle frosted plastic rim outline so the rounded outer edge reads clearly against dark space
+    const rimPoints = holderShape.getPoints(48);
+    const rimLineGeo = new THREE.BufferGeometry().setFromPoints(
+      rimPoints.map((pt) => new THREE.Vector3(pt.x, pt.y, 0))
+    );
+    const rimLineMat = new THREE.LineBasicMaterial({
+      color: 0x94a3b8,
+      transparent: true,
+      opacity: 0.28,
+    });
+    const frontRimLine = new THREE.LineLoop(rimLineGeo, rimLineMat);
+    frontRimLine.position.z = holderDepth / 2 + 0.012;
+    cardGroup.add(frontRimLine);
+
+    const backRimLine = new THREE.LineLoop(rimLineGeo, rimLineMat);
+    backRimLine.position.z = -holderDepth / 2 - 0.012;
+    cardGroup.add(backRimLine);
+
+    // 2. Inner backing core inside the sleeve so there are no hollow gaps at oblique angles
+    const coreShape = createRoundedRectShape(innerW + 0.02, innerH + 0.02, 0.06);
+    const coreDepth = 0.036;
+    const coreGeo = new THREE.ExtrudeGeometry(coreShape, {
+      depth: coreDepth,
+      bevelEnabled: false,
+      curveSegments: 12,
+    });
+    coreGeo.translate(0, innerOffsetY, -coreDepth / 2);
+    const coreMat = new THREE.MeshStandardMaterial({
+      color: 0x111827,
+      roughness: 0.5,
+      metalness: 0.15,
+    });
+    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+    cardGroup.add(coreMesh);
+
+    // 3. Front & Back printed ID card faces sitting cleanly inside the recessed plastic frame
+    const cardFaceGeo = createNormalizedRoundedCardGeo(innerW, innerH, 0.055);
+    const frontMat = new THREE.MeshStandardMaterial({
+      map: frontTex,
+      roughness: 0.36,
+      metalness: 0.06,
+    });
+    const backMat = new THREE.MeshStandardMaterial({
+      map: backTex,
+      roughness: 0.36,
+      metalness: 0.06,
+    });
+
+    const frontCardMesh = new THREE.Mesh(cardFaceGeo, frontMat);
+    frontCardMesh.position.set(0, innerOffsetY, coreDepth / 2 + 0.002);
+    cardGroup.add(frontCardMesh);
+
+    const backCardMesh = new THREE.Mesh(cardFaceGeo, backMat);
+    backCardMesh.position.set(0, innerOffsetY, -coreDepth / 2 - 0.002);
+    backCardMesh.rotation.y = Math.PI;
+    cardGroup.add(backCardMesh);
+
+    // 4. Clear glossy protective PVC plastic sleeve over front & back card windows
+    const plasticFilmMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe2e8f0,
+      transparent: true,
+      opacity: 0.075,
+      roughness: 0.06,
+      metalness: 0.05,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.05,
+      reflectivity: 0.95,
+      depthWrite: false,
+    });
+
+    const frontFilmMesh = new THREE.Mesh(cardFaceGeo, plasticFilmMat);
+    frontFilmMesh.position.set(0, innerOffsetY, coreDepth / 2 + 0.007);
+    cardGroup.add(frontFilmMesh);
+
+    const backFilmMesh = new THREE.Mesh(cardFaceGeo, plasticFilmMat);
+    backFilmMesh.position.set(0, innerOffsetY, -coreDepth / 2 - 0.007);
+    backFilmMesh.rotation.y = Math.PI;
+    cardGroup.add(backFilmMesh);
+
+    // 5. Metallic Ring passing through the top punch slot & Rounded Metallic Clamp
+    const metalMat = new THREE.MeshStandardMaterial({
+      color: 0xdbe3ee,
+      metalness: 0.92,
+      roughness: 0.16,
+    });
+    const clampMat = new THREE.MeshStandardMaterial({
+      color: 0x94a3b8,
+      metalness: 0.86,
+      roughness: 0.24,
+    });
+
+    // Ring loops directly through the horizontal slot at y = slotY + slotH / 2
+    const slotCenterY = slotY + slotH / 2;
+    const ringGeo = new THREE.TorusGeometry(0.135, 0.024, 16, 36);
+    const ringMesh = new THREE.Mesh(ringGeo, metalMat);
+    ringMesh.position.set(0, slotCenterY + 0.115, 0);
+    ringMesh.rotation.y = Math.PI / 2 - 0.42;
+    ringMesh.rotation.z = 0.08;
+    cardGroup.add(ringMesh);
+
+    // Rounded silver strap clamp gripping the top of the jump ring
+    const clampShape = createRoundedRectShape(0.38, 0.22, 0.06);
+    const clampDepth = 0.1;
+    const clampGeo = new THREE.ExtrudeGeometry(clampShape, {
+      depth: clampDepth,
+      bevelEnabled: true,
+      bevelThickness: 0.015,
+      bevelSize: 0.015,
+      bevelSegments: 3,
+    });
+    clampGeo.translate(0, 0, -clampDepth / 2);
+    const clipMesh = new THREE.Mesh(clampGeo, clampMat);
+    clipMesh.position.set(0, outerH / 2 + 0.18, 0);
+    cardGroup.add(clipMesh);
+
+    // Flat Woven Lanyard Strap extending all the way up past top of viewport
+    const strapMat = new THREE.MeshStandardMaterial({
+      map: strapTex,
+      roughness: 0.65,
+      metalness: 0.08,
+      side: THREE.DoubleSide,
+    });
+    let strapMesh = null;
+
+    const initialLayout = getRestLayout(width, camera);
+    const anchorTop = new THREE.Vector3(initialLayout.x, 5.5, -0.15);
+    const restPos = new THREE.Vector3(initialLayout.x, initialLayout.y, 0);
+    const pos = restPos.clone();
+    const vel = new THREE.Vector3(0, 0, 0);
+    let rotY = 0;
+    let rotVelY = 0;
+
+    const updateStrap = (cardPos, cardQuat, spinAngle) => {
+      const buckleWorld = new THREE.Vector3(0, outerH / 2 + 0.28, 0)
+        .applyQuaternion(cardQuat)
+        .add(cardPos);
+
+      const mid1 = new THREE.Vector3(
+        THREE.MathUtils.lerp(anchorTop.x, buckleWorld.x, 0.25),
+        THREE.MathUtils.lerp(anchorTop.y, buckleWorld.y, 0.35),
+        buckleWorld.z * 0.2 + 0.12
+      );
+      const mid2 = new THREE.Vector3(
+        THREE.MathUtils.lerp(anchorTop.x, buckleWorld.x, 0.7),
+        THREE.MathUtils.lerp(anchorTop.y, buckleWorld.y, 0.72),
+        buckleWorld.z * 0.65 + 0.08
+      );
+
+      const curve = new THREE.CatmullRomCurve3([anchorTop, mid1, mid2, buckleWorld]);
+      const geo = createFlatRibbonGeometry(curve, 24, 0.16, spinAngle);
+      if (!strapMesh) {
+        strapMesh = new THREE.Mesh(geo, strapMat);
+        scene.add(strapMesh);
+      } else {
+        strapMesh.geometry.dispose();
+        strapMesh.geometry = geo;
+      }
+    };
+
+    let isDragging = false;
+    let pointerX = 0;
+    let pointerY = 0;
+    const dragOffset = new THREE.Vector3();
+    let prevPointerX = 0;
+    let totalDragDist = 0;
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const hitPoint = new THREE.Vector3();
+
+    const getInteractables = () => {
+      const list = [holderMesh, frontCardMesh, backCardMesh, clipMesh, ringMesh];
+      if (strapMesh) list.push(strapMesh);
+      return list;
+    };
+
+    const isInsideCanvas = (clientX, clientY) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (
+        clientX < rect.left ||
+        clientX > rect.right ||
+        clientY < rect.top ||
+        clientY > rect.bottom
+      ) {
+        return false;
+      }
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      pointerX = pointerNDC.x;
+      pointerY = pointerNDC.y;
+      return true;
+    };
+
+    const onPointerDown = (e) => {
+      if (e.target instanceof Element && e.target.closest('button, a, input, textarea, nav')) {
+        return;
+      }
+      if (!isInsideCanvas(e.clientX, e.clientY)) return;
+
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects(getInteractables(), false);
+      if (hits.length > 0) {
+        isDragging = true;
+        prevPointerX = pointerNDC.x;
+        totalDragDist = 0;
+        raycaster.ray.intersectPlane(dragPlane, hitPoint);
+        dragOffset.copy(pos).sub(hitPoint);
+        document.body.style.cursor = 'grabbing';
+        document.body.style.userSelect = 'none';
+      }
+    };
+
+    const onPointerMove = (e) => {
+      const inside = isInsideCanvas(e.clientX, e.clientY);
+      if (isDragging) {
+        raycaster.setFromCamera(pointerNDC, camera);
+        if (raycaster.ray.intersectPlane(dragPlane, hitPoint)) {
+          const target = hitPoint.clone().add(dragOffset);
+          vel.copy(target).sub(pos).multiplyScalar(0.38);
+          pos.copy(target);
+          const deltaX = pointerNDC.x - prevPointerX;
+          totalDragDist += Math.abs(deltaX);
+          rotVelY = rotVelY * 0.55 + deltaX * 14.0;
+          rotY += deltaX * 8.0;
+          prevPointerX = pointerNDC.x;
+        }
+      } else if (inside) {
+        if (e.target instanceof Element && e.target.closest('button, a, nav')) {
+          document.body.style.cursor = '';
+          return;
+        }
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(getInteractables(), false);
+        document.body.style.cursor = hits.length > 0 ? 'grab' : '';
+      } else {
+        document.body.style.cursor = '';
+      }
+    };
+
+    const onPointerUp = () => {
+      if (isDragging) {
+        isDragging = false;
+        if (totalDragDist < 0.025) {
+          rotVelY += 0.28;
+        }
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+      }
+    };
+
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+
+    const handleResize = () => {
+      if (!container) return;
+      const size = getSize();
+      width = size.w;
+      height = size.h;
+      camera.aspect = width / height;
+      camera.position.z = getCameraZ(width);
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+
+      const layout = getRestLayout(width, camera);
+      anchorTop.x = layout.x;
+      restPos.set(layout.x, layout.y, 0);
+    };
+    window.addEventListener('resize', handleResize);
+
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
+
+    let animId;
+    const startTime = performance.now();
+
+    const animate = () => {
+      const t = (performance.now() - startTime) * 0.001;
+
+      if (!isDragging) {
+        const springK = 0.06;
+        const damping = 0.91;
+        const targetX = restPos.x + Math.sin(t * 0.9) * 0.025 + pointerX * 0.05;
+        const targetY = restPos.y + Math.cos(t * 1.2) * 0.02 + pointerY * 0.03;
+
+        vel.x += (targetX - pos.x) * springK;
+        vel.y += (targetY - pos.y) * springK;
+        vel.z += (restPos.z - pos.z) * springK;
+        vel.multiplyScalar(damping);
+        pos.add(vel);
+
+        rotY += rotVelY;
+        rotVelY *= 0.968;
+
+        if (Math.abs(rotVelY) < 0.018) {
+          const nearestFront = Math.round(rotY / (Math.PI * 2)) * Math.PI * 2;
+          const idleTarget = nearestFront + Math.sin(t * 0.75) * 0.04 + pointerX * 0.12;
+          rotVelY += (idleTarget - rotY) * 0.018;
+          rotVelY *= 0.9;
+        }
+      } else {
+        rotY += rotVelY * 0.15;
+        rotVelY *= 0.94;
+      }
+
+      cardGroup.position.copy(pos);
+      const dx = pos.x - anchorTop.x;
+      cardGroup.rotation.z = THREE.MathUtils.clamp(-dx * 0.14 - vel.x * 0.3, -0.5, 0.5);
+      cardGroup.rotation.x = THREE.MathUtils.clamp(vel.y * 0.28 + pointerY * 0.05, -0.35, 0.35);
+      cardGroup.rotation.y = rotY;
+
+      updateStrap(cardGroup.position, cardGroup.quaternion, rotY);
+      renderer.render(scene, camera);
+      animId = requestAnimationFrame(animate);
+    };
+
+    animId = requestAnimationFrame(animate);
+
+    return () => {
+      cancelAnimationFrame(animId);
+      resizeObserver.disconnect();
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('resize', handleResize);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+
+      holderGeo.dispose();
+      holderMat.dispose();
+      rimLineGeo.dispose();
+      rimLineMat.dispose();
+      coreGeo.dispose();
+      coreMat.dispose();
+      cardFaceGeo.dispose();
+      ringGeo.dispose();
+      clampGeo.dispose();
+      frontMat.dispose();
+      backMat.dispose();
+      plasticFilmMat.dispose();
+      frontTex.dispose();
+      backTex.dispose();
+      strapTex.dispose();
+      strapMat.dispose();
+      metalMat.dispose();
+      clampMat.dispose();
+      if (strapMesh) strapMesh.geometry.dispose();
+      renderer.dispose();
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
+      }
+    };
+  }, []);
+
+  return (
+    <div
+      className="lanyard-stage"
+      role="region"
+      aria-label="Interactive 3D Lanyard"
+      ref={containerRef}
+    />
+  );
+}
