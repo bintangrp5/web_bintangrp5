@@ -1,4 +1,11 @@
-import { ArrowLeft, ChevronRight, Code2, ExternalLink, Layers } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChevronRight,
+  Code2,
+  ExternalLink,
+  Layers,
+  BookOpen,
+} from 'lucide-react';
 import { GitHubIcon } from './SocialIcons';
 import { sfx } from '../utils/sfx';
 
@@ -57,20 +64,37 @@ export default function ProjectDetail({ project, onBack }) {
                 <span>Source Code</span>
               </a>
             )}
+            {project.journalUrl && (
+              <a
+                href={project.journalUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="hero-btn-secondary"
+                onClick={() => sfx.playClick()}
+              >
+                <BookOpen size={17} />
+                <span>Lihat Jurnal</span>
+              </a>
+            )}
           </div>
 
-          <h2 className="sub-block-title">
-            <Code2 size={20} color="#60a5fa" />
-            <span>Technologies Used</span>
-          </h2>
-          <div className="detail-tech-pills">
-            {project.tech.map((tech) => (
-              <span key={tech} className="detail-tech-pill">
-                <Layers size={14} color="#38bdf8" />
-                <span>{tech}</span>
-              </span>
-            ))}
-          </div>
+          {!project.journalUrl && project.tech?.length > 0 && (
+            <>
+              <h2 className="sub-block-title">
+                <Code2 size={20} color="#60a5fa" />
+                <span>Technologies Used</span>
+              </h2>
+
+              <div className="detail-tech-pills">
+                {project.tech.map((tech) => (
+                  <span key={tech} className="detail-tech-pill">
+                    <Layers size={14} color="#38bdf8" />
+                    <span>{tech}</span>
+                  </span>
+                ))}
+              </div>
+            </>
+          )}
         </div>
 
         <div>
