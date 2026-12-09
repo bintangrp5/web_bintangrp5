@@ -939,24 +939,20 @@ textarea {
   align-items: flex-end;
   justify-content: center;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 1) 55%,
-    rgba(0, 0, 0, 0.78) 68%,
-    rgba(0, 0, 0, 0.42) 79%,
-    rgba(0, 0, 0, 0.14) 88%,
-    rgba(0, 0, 0, 0) 96%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 1) 55%,
-    rgba(0, 0, 0, 0.78) 68%,
-    rgba(0, 0, 0, 0.42) 79%,
-    rgba(0, 0, 0, 0.14) 88%,
-    rgba(0, 0, 0, 0) 96%
-  );
+  -webkit-mask-image: linear-gradient(to bottom,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 1) 55%,
+      rgba(0, 0, 0, 0.78) 68%,
+      rgba(0, 0, 0, 0.42) 79%,
+      rgba(0, 0, 0, 0.14) 88%,
+      rgba(0, 0, 0, 0) 96%);
+  mask-image: linear-gradient(to bottom,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 1) 55%,
+      rgba(0, 0, 0, 0.78) 68%,
+      rgba(0, 0, 0, 0.42) 79%,
+      rgba(0, 0, 0, 0.14) 88%,
+      rgba(0, 0, 0, 0) 96%);
 }
 
 .about-portrait-img {
@@ -1356,6 +1352,98 @@ textarea {
   transition: transform 0.45s ease;
 }
 
+.project-image-controls {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.project-card:hover .project-image-controls,
+.project-card:focus-within .project-image-controls {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.project-image-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(5, 8, 22, 0.75);
+  backdrop-filter: blur(10px);
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.project-image-arrow.prev {
+  left: 10px;
+}
+
+.project-image-arrow.next {
+  right: 10px;
+}
+
+.project-image-arrow:hover {
+  background: rgba(44, 103, 237, 0.9);
+  border-color: rgba(96, 165, 250, 0.8);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.project-image-pagination {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(5, 8, 22, 0.7);
+  backdrop-filter: blur(10px);
+}
+
+.project-image-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.project-image-dot.active {
+  width: 19px;
+  border-radius: 999px;
+  background: #60a5fa;
+}
+
+.project-image-arrow:focus-visible,
+.project-image-dot:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+@media (hover: none) {
+  .project-image-controls {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+
 .project-card:hover .project-thumb-wrap img {
   transform: scale(1.04);
 }
@@ -1428,7 +1516,10 @@ textarea {
 .project-details-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  width: 110px;
+  box-sizing: border-box;
   padding: 9px 16px;
   border-radius: 10px;
   background: rgba(44, 103, 237, 0.15);
@@ -1436,8 +1527,14 @@ textarea {
   color: #93c5fd;
   font-size: 0.86rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
+}
+
+.project-details-btn:hover {
+  background: var(--col-blue);
+  color: #ffffff;
 }
 
 .project-details-btn:hover {

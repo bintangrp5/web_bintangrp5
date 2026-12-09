@@ -5,24 +5,64 @@ import { sfx } from '../utils/sfx';
 import { SocialBrandIcon } from './SocialIcons';
 
 const CONTACT_SOCIAL_ORDER = ['linkedin', 'github', 'instagram', 'gmail'];
+const WEB3FORMS_ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_KEY;
 
 export default function ContactSection() {
   const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
   const [contactStatus, setContactStatus] = useState('');
+  const [isSending, setIsSending] = useState(false);
 
   const orderedSocials = [...portfolioData.socials].sort(
     (a, b) => CONTACT_SOCIAL_ORDER.indexOf(a.id) - CONTACT_SOCIAL_ORDER.indexOf(b.id)
   );
 
-  const handleContactSubmit = (e) => {
+  const handleContactSubmit = async (e) => {
     e.preventDefault();
     if (!contactForm.name.trim() || !contactForm.email.trim() || !contactForm.message.trim()) {
       return;
     }
-    sfx.playSuccess();
-    setContactStatus('Pesan berhasil dikirim! Terima kasih sudah menghubungi.');
-    setContactForm({ name: '', email: '', message: '' });
-    setTimeout(() => setContactStatus(''), 4500);
+
+    if (!WEB3FORMS_ACCESS_KEY) {
+      setContactStatus('Access Key Web3Forms belum terbaca. Cek file .env lalu restart server.');
+      setTimeout(() => setContactStatus(''), 5000);
+      return;
+    }
+
+    setIsSending(true);
+    setContactStatus('');
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: `Pesan Portfolio dari ${contactForm.name}`,
+          from_name: contactForm.name,
+          name: contactForm.name,
+          email: contactForm.email,
+          message: contactForm.message,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        sfx.playSuccess();
+        setContactStatus('Pesan berhasil dikirim! Terima kasih sudah menghubungi.');
+        setContactForm({ name: '', email: '', message: '' });
+      } else {
+        throw new Error(result.message || 'Gagal mengirim pesan');
+      }
+    } catch {
+      setContactStatus('Gagal mengirim pesan. Silakan coba lagi.');
+    } finally {
+      setIsSending(false);
+      setTimeout(() => setContactStatus(''), 5000);
+    }
   };
 
   return (
@@ -50,6 +90,7 @@ export default function ContactSection() {
                   id="contact-name"
                   type="text"
                   required
+                  disabled={isSending}
                   placeholder="Nama Anda"
                   className="dark-input"
                   value={contactForm.name}
@@ -68,6 +109,7 @@ export default function ContactSection() {
                   id="contact-email"
                   type="email"
                   required
+                  disabled={isSending}
                   placeholder="Email Anda"
                   className="dark-input"
                   value={contactForm.email}
@@ -85,6 +127,7 @@ export default function ContactSection() {
                 <textarea
                   id="contact-message"
                   required
+                  disabled={isSending}
                   placeholder="Pesan Anda"
                   className="dark-textarea"
                   value={contactForm.message}
@@ -96,9 +139,10 @@ export default function ContactSection() {
             <button
               type="submit"
               className="full-blue-btn"
+              disabled={isSending}
             >
               <Send size={16} />
-              <span>Kirim Pesan</span>
+              <span>{isSending ? 'Mengirim...' : 'Kirim Pesan'}</span>
             </button>
 
             {contactStatus && <div className="toast-banner">{contactStatus}</div>}

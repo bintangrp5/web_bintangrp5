@@ -7,6 +7,9 @@ import {
   Maximize2,
   Users,
   X,
+  ChevronLeft,
+  ChevronRight,
+  ArrowRight,
 } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
 import { sfx } from '../utils/sfx';
@@ -17,6 +20,76 @@ const TABS = [
   { id: 'leadership', label: 'Leadership & Community', icon: Users },
   { id: 'techstack', label: 'Tech Stack', icon: Layers },
 ];
+
+
+function ProjectImageCarousel({ project }) {
+  const images = project.images?.length
+    ? project.images
+    : [project.image];
+
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const changeImage = (e, direction) => {
+    e.stopPropagation();
+    sfx.playSwitch();
+
+    setActiveIndex((current) =>
+      (current + direction + images.length) % images.length
+    );
+  };
+
+  return (
+    <div className="project-thumb-wrap">
+      <img
+        key={images[activeIndex]}
+        src={images[activeIndex]}
+        alt={`${project.title} - gambar ${activeIndex + 1}`}
+        loading="lazy"
+      />
+
+      {images.length > 1 && (
+        <div className="project-image-controls">
+          <button
+            type="button"
+            className="project-image-arrow prev"
+            aria-label="Gambar sebelumnya"
+            onClick={(e) => changeImage(e, -1)}
+          >
+            <ChevronLeft size={18} />
+          </button>
+
+          <button
+            type="button"
+            className="project-image-arrow next"
+            aria-label="Gambar selanjutnya"
+            onClick={(e) => changeImage(e, 1)}
+          >
+            <ChevronRight size={18} />
+          </button>
+
+          <div className="project-image-pagination">
+            {images.map((_, index) => (
+              <button
+                key={index}
+                type="button"
+                aria-label={`Lihat gambar ${index + 1}`}
+                aria-current={activeIndex === index ? 'true' : undefined}
+                className={`project-image-dot ${activeIndex === index ? 'active' : ''
+                  }`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveIndex(index);
+                  sfx.playSwitch();
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 
 export default function PortfolioSection({ activeTab, onTabChange, onOpenProject }) {
   const [selectedCertificate, setSelectedCertificate] = useState(null);
@@ -78,14 +151,12 @@ export default function PortfolioSection({ activeTab, onTabChange, onOpenProject
                 onOpenProject(project);
               }}
             >
-              <div className="project-thumb-wrap">
-                <img src={project.image} alt={project.title} loading="lazy" />
-              </div>
+              <ProjectImageCarousel project={project} />
               <div className="project-card-head">
                 <h3 className="project-title">{project.title}</h3>
                 <button
                   type="button"
-                  className="project-icon-btn"
+                  className="project-icon-btn project-details-btn"
                   aria-label={`Lihat detail ${project.title}`}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -93,7 +164,8 @@ export default function PortfolioSection({ activeTab, onTabChange, onOpenProject
                     onOpenProject(project);
                   }}
                 >
-                  <ExternalLink size={16} />
+                  <span>Details</span>
+                  <ArrowRight size={15} />
                 </button>
               </div>
               <p className="project-desc">{project.shortDesc}</p>

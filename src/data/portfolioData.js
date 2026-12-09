@@ -13,8 +13,17 @@ import projTurboCarImg from '../assets/projects/Turbo Car Race.png';
 import projSmartWorkLifeImg from '../assets/projects/Smart-WorkLife.png';
 import projPeduliKulitImg from '../assets/projects/Peduli Kulit.png';
 import projSmkHarberImg from '../assets/projects/SMK HARBER WEB PROFILE.png';
-import projKakiKitaImg from '../assets/projects/KakiKita.png';
+import projSmkHarberImg2 from '../assets/projects/SMK HARBER WEB PROFILE (2).png';
+import projSmkHarberImg3 from '../assets/projects/SMK HARBER WEB PROFILE (3).png';
+import projKakiKitaImg1 from '../assets/projects/kakikita (1).png';
+import projKakiKitaImg2 from '../assets/projects/kakikita (2).png';
+import projKakiKitaImg3 from '../assets/projects/kakikita (3).png';
+import projKakiKitaImg4 from '../assets/projects/kakikita (4).png';
 import projSakuHijauImg from '../assets/projects/Saku Hijau.png';
+import projSakuHijauImg1 from '../assets/projects/sakuhijau (1).png';
+import projSakuHijauImg2 from '../assets/projects/sakuhijau (2).png';
+import projSakuHijauImg3 from '../assets/projects/sakuhijau (3).png';
+import projSakuHijauImg4 from '../assets/projects/sakuhijau (4).png';
 import { createCertificatePreview } from '../utils/visualAssets';
 
 // Edit this file to customize your personal info, projects, education, certificates, and socials.
@@ -116,13 +125,16 @@ export const portfolioData = {
       fullDesc:
         'Elektronik Augmented Reality adalah aplikasi mobile Android berbasis Augmented Reality untuk media pengenalan perangkat elektronik secara interaktif. Pengguna dapat memindai marker/permukaan untuk memunculkan model perangkat elektronik 3D yang beranimasi rotasi secara real-time, lalu menyentuh objek guna membuka panel informasi detail mengenai fungsi dan spesifikasinya.',
       image: projElektronikArImg,
+      images: [
+        projElektronikArImg,
+      ],
       tech: ['Unity', 'C#', 'Augmented Reality', 'Android', '3D Animation'],
       features: [
         'Visualisasi objek perangkat elektronik 3D beranimasi rotasi secara real-time',
         'Interaksi sentuh langsung pada objek 3D untuk membuka panel informasi',
         'Antarmuka mobile Android yang intuitif untuk pembelajaran interaktif',
       ],
-      repoUrl: 'https://github.com/bintangrp5/',
+      repoUrl: 'https://github.com/bintangrp5/elektronik_augmentedreality.git',
     },
     {
       slug: 'Turbo-Car-Race',
@@ -138,7 +150,7 @@ export const portfolioData = {
         'Sistem checkpoint dinamis dan manajemen collision kendaraan',
         'Mode permainan Lap Race dan Time Attack dengan pencatatan waktu',
       ],
-      repoUrl: 'https://github.com/bintangrp5/',
+      repoUrl: 'https://github.com/bintangrp5/turbocarerace_game.git',
     },
     {
       slug: 'Smart-WorkLife',
@@ -154,7 +166,7 @@ export const portfolioData = {
         'Integrasi backend dan frontend dengan perlindungan keamanan data',
         'Modul analisis tren YouTube untuk rekomendasi konten relaksasi/produktivitas',
       ],
-      repoUrl: 'https://github.com/bintangrp5/',
+      repoUrl: 'https://github.com/nisszhra/smartworklife_mobile.git',
     },
     {
       slug: 'Peduli-Kulit',
@@ -170,7 +182,7 @@ export const portfolioData = {
         'Alur deteksi kondisi kulit wajah/tubuh serta kuisioner analisis gaya hidup',
         'Integrasi API backend untuk memproses hasil deteksi dan riwayat pengguna',
       ],
-      repoUrl: 'https://github.com/bintangrp5/',
+      repoUrl: 'https://github.com/FUBARwithall/capstone-layout-x1.git',
     },
     {
       slug: 'Web-Profile-SMK-Harber-Tegal',
@@ -180,13 +192,16 @@ export const portfolioData = {
       fullDesc:
         'Website resmi profil SMK Harber Tegal yang dirancang dengan tampilan modern, rapi, dan responsif di berbagai ukuran layar. Menyediakan pusat informasi terstruktur meliputi profil sekolah, daftar program studi keahlian, publikasi berita terbaru, galeri kegiatan siswa, serta kanal kontak resmi sekolah secara daring.',
       image: projSmkHarberImg,
+      images: [
+        projSmkHarberImg, projSmkHarberImg2, projSmkHarberImg3
+      ],
       tech: ['HTML5', 'CSS3', 'JavaScript', 'Responsive UI', 'Web Development'],
       features: [
         'Halaman profil sekolah dan informasi lengkap setiap program studi',
         'Portal berita sekolah dan galeri dokumentasi kegiatan',
         'Tampilan responsif untuk desktop, tablet, dan smartphone beserta formulir kontak',
       ],
-      repoUrl: 'https://github.com/bintangrp5/',
+      liveUrl: 'https://smkharbertegal.sch.id/',
     },
     {
       slug: 'KakiKita',
@@ -195,14 +210,17 @@ export const portfolioData = {
         'Platform e-commerce lengkap dengan toko pelanggan dan dashboard admin; mengerjakan UI, frontend, dan backend web berbasis Laravel.',
       fullDesc:
         'KakiKita adalah platform e-commerce berbasis web yang dibangun menggunakan framework Laravel. Sistem mencakup halaman etalase toko untuk pelanggan (katalog produk, keranjang, hingga proses checkout) serta dashboard admin terpadu untuk mengelola produk, stok, dan pesanan. Saya mengerjakan perancangan UI, pengembangan frontend, hingga logika backend Laravel.',
-      image: projKakiKitaImg,
+      image: projKakiKitaImg1,
+      images: [
+        projKakiKitaImg1, projKakiKitaImg2, projKakiKitaImg3, projKakiKitaImg4, 
+      ],
       tech: ['Laravel', 'PHP', 'MySQL', 'HTML5', 'CSS3', 'JavaScript'],
       features: [
         'Toko online pelanggan lengkap dengan katalog, keranjang belanja, dan manajemen pesanan',
         'Dashboard admin berbasis Laravel untuk pengelolaan produk, kategori, dan transaksi',
         'Pengembangan end-to-end mencakup desain UI, frontend, dan backend database',
       ],
-      repoUrl: 'https://github.com/bintangrp5/',
+      repoUrl: 'https://github.com/bintangrp5/kaki_kita.git',
     },
     {
       slug: 'Saku-Hijau',
@@ -211,14 +229,17 @@ export const portfolioData = {
         'Sistem manajemen bank sampah berbasis desktop (Java & MySQL) untuk mendigitalkan data nasabah, transaksi, dan pelaporan otomatis.',
       fullDesc:
         'Saku Hijau adalah aplikasi desktop manajemen bank sampah yang dikembangkan menggunakan Java dan database MySQL. Aplikasi ini membantu pengelola bank sampah beralih dari pencatatan manual ke sistem digital yang terstruktur untuk pendataan nasabah, pencatatan transaksi setor/tarik sampah, serta pembuatan laporan otomatis.',
-      image: projSakuHijauImg,
+      image: projSakuHijauImg1,
+      images: [
+        projSakuHijauImg1, projSakuHijauImg2, projSakuHijauImg3, projSakuHijauImg4, 
+      ],    
       tech: ['Java', 'MySQL', 'Desktop App', 'Database Design'],
       features: [
         'Manajemen data nasabah dan kategori sampah berbasis database MySQL',
         'Pencatatan transaksi setoran dan penarikan saldo nasabah secara digital',
         'Pembuatan rekap data dan pelaporan transaksi otomatis yang akurat',
       ],
-      repoUrl: 'https://github.com/bintangrp5/',
+      repoUrl: 'https://github.com/bintangrp5/SakuHijau.git',
     },
   ],
   certificates: [
@@ -327,28 +348,5 @@ export const portfolioData = {
     { name: 'Node.js', color: '#339933', short: 'Nd' },
     { name: 'Tailwind', color: '#38BDF8', short: 'Tw' },
     { name: 'Figma', color: '#F24E1E', short: 'Fg' },
-  ],
-  initialComments: [
-    {
-      id: 'c-1',
-      name: 'AlfariDev',
-      text: 'Keren banget setup 3D lanyard dan efek meteor di background-nya! Lanjutkan terus eksplorasinya.',
-      createdAt: Date.now() - 1000 * 60 * 60 * 5,
-      avatar: '',
-    },
-    {
-      id: 'c-2',
-      name: 'Raka Pratama',
-      text: 'UI-nya clean, dark mode-nya nyaman dilihat, dan animasi transisinya halus banget.',
-      createdAt: Date.now() - 1000 * 60 * 60 * 24 * 2,
-      avatar: '',
-    },
-    {
-      id: 'c-3',
-      name: 'Nadia Putri',
-      text: 'Suka banget sama section Spotify dan tab portfolio-nya. Semangat terus bikin project barunya!',
-      createdAt: Date.now() - 1000 * 60 * 60 * 24 * 4,
-      avatar: '',
-    },
   ],
 };

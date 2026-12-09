@@ -101,12 +101,14 @@ function createFlatRibbonGeometry(curve, segments, halfWidth, twistEndAngle) {
   const indices = [];
 
   const points = curve.getPoints(segments);
+  const clampedTwist = 2 * Math.asin(THREE.MathUtils.clamp(Math.sin(twistEndAngle * 0.5), -1, 1));
 
   for (let i = 0; i <= segments; i += 1) {
     const t = i / segments;
     const p = points[i];
 
-    const twist = Math.sin(twistEndAngle) * 0.55 * t;
+    const u = THREE.MathUtils.smoothstep(t, 0.18, 0.96);
+    const twist = clampedTwist * u;
     const nx = Math.cos(twist) * halfWidth;
     const nz = Math.sin(twist) * halfWidth;
 
@@ -378,6 +380,17 @@ export default function Lanyard3D() {
     clipMesh.position.set(0, outerH / 2 + 0.18, 0);
     cardGroup.add(clipMesh);
 
+    // Full-coverage invisible hit collider so clicking/tapping anywhere on the card works reliably
+    const hitBoxGeo = new THREE.BoxGeometry(outerW + 0.16, outerH + 0.36, 0.28);
+    const hitBoxMat = new THREE.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    const hitBoxMesh = new THREE.Mesh(hitBoxGeo, hitBoxMat);
+    hitBoxMesh.position.set(0, 0.08, 0);
+    cardGroup.add(hitBoxMesh);
+
     // Flat Woven Lanyard Strap extending all the way up past top of viewport
     const strapMat = new THREE.MeshStandardMaterial({
       map: strapTex,
@@ -394,6 +407,8 @@ export default function Lanyard3D() {
     const vel = new THREE.Vector3(0, 0, 0);
     let rotY = 0;
     let rotVelY = 0;
+    let targetRotY = 0;
+    let isFlipping = true;
 
     const updateStrap = (cardPos, cardQuat, spinAngle) => {
       const buckleWorld = new THREE.Vector3(0, outerH / 2 + 0.28, 0)
@@ -412,7 +427,7 @@ export default function Lanyard3D() {
       );
 
       const curve = new THREE.CatmullRomCurve3([anchorTop, mid1, mid2, buckleWorld]);
-      const geo = createFlatRibbonGeometry(curve, 24, 0.16, spinAngle);
+      const geo = createFlatRibbonGeometry(curve, 36, 0.16, spinAngle);
       if (!strapMesh) {
         strapMesh = new THREE.Mesh(geo, strapMat);
         scene.add(strapMesh);
@@ -422,12 +437,16 @@ export default function Lanyard3D() {
       }
     };
 
+    let isPointerDownOnCard = false;
     let isDragging = false;
+    let hasDragged = false;
     let pointerX = 0;
     let pointerY = 0;
     const dragOffset = new THREE.Vector3();
     let prevPointerX = 0;
-    let totalDragDist = 0;
+    let downClientX = 0;
+    let downClientY = 0;
+    let downTapDir = 1;
 
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
@@ -435,7 +454,7 @@ export default function Lanyard3D() {
     const hitPoint = new THREE.Vector3();
 
     const getInteractables = () => {
-      const list = [holderMesh, frontCardMesh, backCardMesh, clipMesh, ringMesh];
+      const list = [hitBoxMesh, holderMesh, frontCardMesh, backCardMesh, clipMesh, ringMesh];
       if (strapMesh) list.push(strapMesh);
       return list;
     };
@@ -458,17 +477,25 @@ export default function Lanyard3D() {
     };
 
     const onPointerDown = (e) => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') {
+        return;
+      }
       if (e.target instanceof Element && e.target.closest('button, a, input, textarea, nav')) {
         return;
       }
       if (!isInsideCanvas(e.clientX, e.clientY)) return;
 
+      cardGroup.updateMatrixWorld(true);
       raycaster.setFromCamera(pointerNDC, camera);
       const hits = raycaster.intersectObjects(getInteractables(), false);
       if (hits.length > 0) {
-        isDragging = true;
+        isPointerDownOnCard = true;
+        isDragging = false;
+        hasDragged = false;
+        downClientX = e.clientX;
+        downClientY = e.clientY;
+        downTapDir = hits[0].point.x < cardGroup.position.x ? -1 : 1;
         prevPointerX = pointerNDC.x;
-        totalDragDist = 0;
         raycaster.ray.intersectPlane(dragPlane, hitPoint);
         dragOffset.copy(pos).sub(hitPoint);
         document.body.style.cursor = 'grabbing';
@@ -478,45 +505,64 @@ export default function Lanyard3D() {
 
     const onPointerMove = (e) => {
       const inside = isInsideCanvas(e.clientX, e.clientY);
-      if (isDragging) {
-        raycaster.setFromCamera(pointerNDC, camera);
-        if (raycaster.ray.intersectPlane(dragPlane, hitPoint)) {
-          const target = hitPoint.clone().add(dragOffset);
-          vel.copy(target).sub(pos).multiplyScalar(0.38);
-          pos.copy(target);
-          const deltaX = pointerNDC.x - prevPointerX;
-          totalDragDist += Math.abs(deltaX);
-          rotVelY = rotVelY * 0.55 + deltaX * 14.0;
-          rotY += deltaX * 8.0;
-          prevPointerX = pointerNDC.x;
+      if (isPointerDownOnCard) {
+        const movePx = Math.hypot(e.clientX - downClientX, e.clientY - downClientY);
+        if (!hasDragged && movePx > 12) {
+          hasDragged = true;
+          isDragging = true;
+          isFlipping = false;
+        }
+        if (hasDragged) {
+          raycaster.setFromCamera(pointerNDC, camera);
+          if (raycaster.ray.intersectPlane(dragPlane, hitPoint)) {
+            const target = hitPoint.clone().add(dragOffset);
+            vel.copy(target).sub(pos).multiplyScalar(0.38);
+            pos.copy(target);
+            const deltaX = pointerNDC.x - prevPointerX;
+            rotVelY = rotVelY * 0.55 + deltaX * 9.5;
+            rotY += deltaX * 5.2;
+            prevPointerX = pointerNDC.x;
+          }
         }
       } else if (inside) {
         if (e.target instanceof Element && e.target.closest('button, a, nav')) {
           document.body.style.cursor = '';
           return;
         }
+        cardGroup.updateMatrixWorld(true);
         raycaster.setFromCamera(pointerNDC, camera);
         const hits = raycaster.intersectObjects(getInteractables(), false);
-        document.body.style.cursor = hits.length > 0 ? 'grab' : '';
+        document.body.style.cursor = hits.length > 0 ? 'pointer' : '';
       } else {
         document.body.style.cursor = '';
       }
     };
 
     const onPointerUp = () => {
-      if (isDragging) {
-        isDragging = false;
-        if (totalDragDist < 0.025) {
-          rotVelY += 0.28;
-        }
-        document.body.style.cursor = '';
-        document.body.style.userSelect = '';
+      if (!isPointerDownOnCard) return;
+      isPointerDownOnCard = false;
+      isDragging = false;
+
+      if (!hasDragged) {
+        const baseStep = isFlipping
+          ? Math.round(targetRotY / Math.PI)
+          : Math.round(rotY / Math.PI);
+        targetRotY = (baseStep + downTapDir) * Math.PI;
+        // Subtle physical push & pendulum recoil where tapped
+        vel.x -= downTapDir * 0.035;
+        vel.z -= 0.025;
+        rotVelY = downTapDir * 0.025;
+        isFlipping = true;
       }
+
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
     };
 
     window.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
 
     const handleResize = () => {
       if (!container) return;
@@ -539,15 +585,19 @@ export default function Lanyard3D() {
 
     let animId;
     const startTime = performance.now();
+    let lastTime = startTime;
 
     const animate = () => {
-      const t = (performance.now() - startTime) * 0.001;
+      const now = performance.now();
+      const t = (now - startTime) * 0.001;
+      const dt60 = THREE.MathUtils.clamp((now - lastTime) * 0.06, 0.2, 2.2);
+      lastTime = now;
 
       if (!isDragging) {
         const springK = 0.06;
         const damping = 0.91;
-        const targetX = restPos.x + Math.sin(t * 0.9) * 0.025 + pointerX * 0.05;
-        const targetY = restPos.y + Math.cos(t * 1.2) * 0.02 + pointerY * 0.03;
+        const targetX = restPos.x + Math.sin(t * 0.85) * 0.045 + pointerX * 0.06;
+        const targetY = restPos.y + Math.cos(t * 1.15) * 0.028 + pointerY * 0.035;
 
         vel.x += (targetX - pos.x) * springK;
         vel.y += (targetY - pos.y) * springK;
@@ -555,24 +605,40 @@ export default function Lanyard3D() {
         vel.multiplyScalar(damping);
         pos.add(vel);
 
-        rotY += rotVelY;
-        rotVelY *= 0.968;
+        if (isFlipping) {
+          // Gentle organic sway as if the hanging card is lightly catching air
+          const idleSway =
+            Math.sin(t * 0.9) * 0.11 + Math.sin(t * 0.42) * 0.04 + pointerX * 0.14;
+          const goalY = targetRotY + idleSway;
+          const accel = (goalY - rotY) * 0.02;
+          rotVelY = (rotVelY + accel * dt60) * Math.pow(0.87, dt60);
+          rotY += rotVelY * dt60;
+        } else {
+          rotY += rotVelY * dt60;
+          rotVelY *= Math.pow(0.94, dt60);
 
-        if (Math.abs(rotVelY) < 0.018) {
-          const nearestFront = Math.round(rotY / (Math.PI * 2)) * Math.PI * 2;
-          const idleTarget = nearestFront + Math.sin(t * 0.75) * 0.04 + pointerX * 0.12;
-          rotVelY += (idleTarget - rotY) * 0.018;
-          rotVelY *= 0.9;
+          if (Math.abs(rotVelY) < 0.015) {
+            targetRotY = Math.round(rotY / Math.PI) * Math.PI;
+            isFlipping = true;
+          }
         }
       } else {
-        rotY += rotVelY * 0.15;
-        rotVelY *= 0.94;
+        rotY += rotVelY * 0.08 * dt60;
+        rotVelY *= Math.pow(0.94, dt60);
       }
 
       cardGroup.position.copy(pos);
       const dx = pos.x - anchorTop.x;
-      cardGroup.rotation.z = THREE.MathUtils.clamp(-dx * 0.14 - vel.x * 0.3, -0.5, 0.5);
-      cardGroup.rotation.x = THREE.MathUtils.clamp(vel.y * 0.28 + pointerY * 0.05, -0.35, 0.35);
+      cardGroup.rotation.z = THREE.MathUtils.clamp(
+        -dx * 0.18 - vel.x * 0.35 + Math.sin(t * 0.85) * 0.018,
+        -0.5,
+        0.5
+      );
+      cardGroup.rotation.x = THREE.MathUtils.clamp(
+        vel.y * 0.28 + Math.cos(t * 1.1) * 0.015 + pointerY * 0.05,
+        -0.35,
+        0.35
+      );
       cardGroup.rotation.y = rotY;
 
       updateStrap(cardGroup.position, cardGroup.quaternion, rotY);
@@ -588,10 +654,13 @@ export default function Lanyard3D() {
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
       window.removeEventListener('resize', handleResize);
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
 
+      hitBoxGeo.dispose();
+      hitBoxMat.dispose();
       holderGeo.dispose();
       holderMat.dispose();
       rimLineGeo.dispose();
