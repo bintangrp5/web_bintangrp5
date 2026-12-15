@@ -13,9 +13,11 @@ export default function ContactSection() {
   const [isSending, setIsSending] = useState(false);
 
   const orderedSocials = [...portfolioData.socials].sort(
-    (a, b) => CONTACT_SOCIAL_ORDER.indexOf(a.id) - CONTACT_SOCIAL_ORDER.indexOf(b.id)
+    (/** @type {any} */ a, /** @type {any} */ b) =>
+      CONTACT_SOCIAL_ORDER.indexOf(a.id) - CONTACT_SOCIAL_ORDER.indexOf(b.id)
   );
 
+  /** @param {any} e */
   const handleContactSubmit = async (e) => {
     e.preventDefault();
     if (!contactForm.name.trim() || !contactForm.email.trim() || !contactForm.message.trim()) {
@@ -94,7 +96,9 @@ export default function ContactSection() {
                   placeholder="Nama Anda"
                   className="dark-input"
                   value={contactForm.name}
-                  onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
+                  onChange={(/** @type {any} */ e) =>
+                    setContactForm({ ...contactForm, name: e.target.value })
+                  }
                 />
               </div>
             </div>
@@ -113,7 +117,9 @@ export default function ContactSection() {
                   placeholder="Email Anda"
                   className="dark-input"
                   value={contactForm.email}
-                  onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
+                  onChange={(/** @type {any} */ e) =>
+                    setContactForm({ ...contactForm, email: e.target.value })
+                  }
                 />
               </div>
             </div>
@@ -131,7 +137,9 @@ export default function ContactSection() {
                   placeholder="Pesan Anda"
                   className="dark-textarea"
                   value={contactForm.message}
-                  onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
+                  onChange={(/** @type {any} */ e) =>
+                    setContactForm({ ...contactForm, message: e.target.value })
+                  }
                 />
               </div>
             </div>

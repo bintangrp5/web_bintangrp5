@@ -86,7 +86,7 @@ export default function ProjectDetail({ project, onBack }) {
               </h2>
 
               <div className="detail-tech-pills">
-                {project.tech.map((tech) => (
+                {project.tech.map((/** @type {string} */ tech) => (
                   <span key={tech} className="detail-tech-pill">
                     <Layers size={14} color="#38bdf8" />
                     <span>{tech}</span>
@@ -108,7 +108,7 @@ export default function ProjectDetail({ project, onBack }) {
                 <span>Key Features</span>
               </h3>
               <ul className="detail-features-list">
-                {project.features.map((feat, idx) => (
+                {project.features.map((/** @type {string} */ feat, /** @type {number} */ idx) => (
                   <li key={idx}>{feat}</li>
                 ))}
               </ul>

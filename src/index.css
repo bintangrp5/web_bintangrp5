@@ -1132,9 +1132,32 @@ textarea {
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
+}
+
+@media (max-width: 1100px) {
+  .hero-section {
+    min-height: auto;
+    padding-top: 72px;
+    padding-bottom: 16px;
+  }
+
+  .hero-lanyard-spacer {
+    min-height: 340px;
+  }
+
+  .section-container {
+    padding-top: 36px;
+  }
+
+  .section-header-center {
+    margin-bottom: 28px;
+  }
 }
 
 .stat-card:hover {

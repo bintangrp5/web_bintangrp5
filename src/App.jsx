@@ -7,6 +7,7 @@ import AmbientBackground from './components/AmbientBackground';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import HeroSection from './components/HeroSection';
+import LeadershipDetail from './components/LeadershipDetail';
 import Navbar from './components/Navbar';
 import PortfolioSection from './components/PortfolioSection';
 import ProjectDetail from './components/ProjectDetail';
@@ -19,7 +20,20 @@ function getProjectFromUrl() {
   const path = window.location.pathname;
   if (path.startsWith('/project/')) {
     const slug = decodeURIComponent(path.replace('/project/', ''));
-    return portfolioData.projects.find((p) => p.slug === slug) || null;
+    return portfolioData.projects.find((/** @type {any} */ p) => p.slug === slug) || null;
+  }
+  return null;
+}
+
+function getLeadershipFromUrl() {
+  const path = window.location.pathname;
+  if (path.startsWith('/leadership/')) {
+    const slug = decodeURIComponent(path.replace('/leadership/', ''));
+    return (
+      portfolioData.leadership.find(
+        (/** @type {any} */ item) => (item.slug || item.id) === slug
+      ) || null
+    );
   }
   return null;
 }
@@ -28,13 +42,19 @@ export default function App() {
   const [activeSection, setActiveSection] = useState('Home');
   const [portfolioTab, setPortfolioTab] = useState('projects');
   const [selectedProject, setSelectedProject] = useState(() => getProjectFromUrl());
+  const [selectedLeadership, setSelectedLeadership] = useState(() =>
+    getLeadershipFromUrl()
+  );
+  /** @type {any} */
   const lenisRef = useRef(null);
+
+  const hasDetailOpen = Boolean(selectedProject || selectedLeadership);
 
   // Smooth scrolling via Lenis
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.05,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      easing: (/** @type {number} */ t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       autoResize: true,
     });
@@ -42,7 +62,9 @@ export default function App() {
 
     lenis.on('scroll', ScrollTrigger.update);
 
+    /** @type {number} */
     let rafId;
+    /** @param {number} time */
     const raf = (time) => {
       lenis.raf(time);
       rafId = requestAnimationFrame(raf);
@@ -63,10 +85,11 @@ export default function App() {
     };
   }, []);
 
-  // Browser back/forward button support for /project/:slug
+  // Browser back/forward button support for /project/:slug and /leadership/:slug
   useEffect(() => {
     const onPopState = () => {
       setSelectedProject(getProjectFromUrl());
+      setSelectedLeadership(getLeadershipFromUrl());
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -74,7 +97,7 @@ export default function App() {
 
   // Track active section on scroll
   useEffect(() => {
-    if (selectedProject) return undefined;
+    if (hasDetailOpen) return undefined;
 
     const sectionIds = ['Home', 'About', 'Portofolio', 'Contact'];
     const observer = new IntersectionObserver(
@@ -94,15 +117,15 @@ export default function App() {
     });
 
     return () => observer.disconnect();
-  }, [selectedProject]);
+  }, [hasDetailOpen]);
 
   // GSAP scroll-reveal animations
   useEffect(() => {
-    if (selectedProject) return undefined;
+    if (hasDetailOpen) return undefined;
 
     const ctx = gsap.context(() => {
       const blocks = gsap.utils.toArray('.gs-reveal');
-      blocks.forEach((block) => {
+      blocks.forEach((/** @type {any} */ block) => {
         gsap.fromTo(
           block,
           { opacity: 0, y: 28 },
@@ -122,13 +145,14 @@ export default function App() {
     });
 
     return () => ctx.revert();
-  }, [selectedProject]);
+  }, [hasDetailOpen]);
 
   const handleNavigate = useCallback(
-    (sectionId) => {
-      if (selectedProject) {
+    (/** @type {string} */ sectionId) => {
+      if (hasDetailOpen) {
         window.history.pushState({}, '', '/');
         setSelectedProject(null);
+        setSelectedLeadership(null);
         setTimeout(() => {
           const target = document.getElementById(sectionId);
           if (target) target.scrollIntoView({ behavior: 'smooth' });
@@ -145,11 +169,12 @@ export default function App() {
         }
       }
     },
-    [selectedProject]
+    [hasDetailOpen]
   );
 
-  const handleOpenProject = useCallback((project) => {
+  const handleOpenProject = useCallback((/** @type {any} */ project) => {
     window.history.pushState({}, '', `/project/${encodeURIComponent(project.slug)}`);
+    setSelectedLeadership(null);
     setSelectedProject(project);
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
@@ -157,6 +182,24 @@ export default function App() {
   const handleBackFromProject = useCallback(() => {
     window.history.pushState({}, '', '/');
     setSelectedProject(null);
+    setTimeout(() => {
+      const target = document.getElementById('Portofolio');
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    }, 60);
+  }, []);
+
+  const handleOpenLeadership = useCallback((/** @type {any} */ item) => {
+    const slug = item.slug || item.id;
+    window.history.pushState({}, '', `/leadership/${encodeURIComponent(slug)}`);
+    setSelectedProject(null);
+    setSelectedLeadership(item);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
+  const handleBackFromLeadership = useCallback(() => {
+    window.history.pushState({}, '', '/');
+    setSelectedLeadership(null);
+    setPortfolioTab('leadership');
     setTimeout(() => {
       const target = document.getElementById('Portofolio');
       if (target) target.scrollIntoView({ behavior: 'smooth' });
@@ -180,6 +223,11 @@ export default function App() {
 
         {selectedProject ? (
           <ProjectDetail project={selectedProject} onBack={handleBackFromProject} />
+        ) : selectedLeadership ? (
+          <LeadershipDetail
+            item={selectedLeadership}
+            onBack={handleBackFromLeadership}
+          />
         ) : (
           <main className="home-ui-scale">
             <HeroSection onNavigate={handleNavigate} />
@@ -191,6 +239,7 @@ export default function App() {
               activeTab={portfolioTab}
               onTabChange={setPortfolioTab}
               onOpenProject={handleOpenProject}
+              onOpenLeadership={handleOpenLeadership}
             />
             <ContactSection />
           </main>

@@ -10,6 +10,9 @@ const NAV_ITEMS = [
   { id: 'Contact', label: 'Contact' },
 ];
 
+/**
+ * @param {{ activeSection: string, onNavigate: (section: string) => void }} props
+ */
 export default function Navbar({ activeSection, onNavigate }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
@@ -21,6 +24,7 @@ export default function Navbar({ activeSection, onNavigate }) {
     if (next) sfx.playSwitch();
   };
 
+  /** @param {string} sectionId */
   const handleLinkClick = (sectionId) => {
     sfx.playClick();
     setMobileOpen(false);
@@ -71,7 +75,7 @@ export default function Navbar({ activeSection, onNavigate }) {
           <a
             href="#Home"
             className="navbar-mobile-brand"
-            onClick={(e) => {
+            onClick={(/** @type {any} */ e) => {
               e.preventDefault();
               handleLinkClick('Home');
             }}
@@ -85,7 +89,7 @@ export default function Navbar({ activeSection, onNavigate }) {
             className="mobile-menu-btn"
             onClick={() => {
               sfx.playClick();
-              setMobileOpen((prev) => !prev);
+              setMobileOpen((/** @type {boolean} */ prev) => !prev);
             }}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}

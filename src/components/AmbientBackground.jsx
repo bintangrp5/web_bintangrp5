@@ -11,13 +11,16 @@ const METEORS = [
 ];
 
 export default function AmbientBackground() {
+  /** @type {any} */
   const canvasRef = useRef(null);
+  /** @type {any} */
   const orbsRef = useRef([]);
 
   useEffect(() => {
+    /** @type {any[]} */
     const orbs = orbsRef.current.filter(Boolean);
     const ctx = gsap.context(() => {
-      orbs.forEach((orb, idx) => {
+      orbs.forEach((/** @type {any} */ orb, /** @type {number} */ idx) => {
         gsap.to(orb, {
           x: idx % 2 === 0 ? 45 : -45,
           y: idx === 1 ? -35 : 35,
@@ -39,6 +42,7 @@ export default function AmbientBackground() {
     const context = canvas.getContext('2d');
     if (!context) return;
 
+    /** @type {number} */
     let animationId;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
@@ -61,6 +65,7 @@ export default function AmbientBackground() {
 
     window.addEventListener('resize', handleResize);
 
+    /** @param {number} time */
     const render = (time) => {
       context.clearRect(0, 0, width, height);
       for (let i = 0; i < stars.length; i += 1) {
@@ -91,15 +96,21 @@ export default function AmbientBackground() {
     <>
       <div className="ambient-layer" aria-hidden="true">
         <div
-          ref={(el) => (orbsRef.current[0] = el)}
+          ref={(/** @type {any} */ el) => {
+            orbsRef.current[0] = el;
+          }}
           className="gsap-ambient-orb orb-blue"
         />
         <div
-          ref={(el) => (orbsRef.current[1] = el)}
+          ref={(/** @type {any} */ el) => {
+            orbsRef.current[1] = el;
+          }}
           className="gsap-ambient-orb orb-sky"
         />
         <div
-          ref={(el) => (orbsRef.current[2] = el)}
+          ref={(/** @type {any} */ el) => {
+            orbsRef.current[2] = el;
+          }}
           className="gsap-ambient-orb orb-indigo"
         />
       </div>
@@ -107,7 +118,7 @@ export default function AmbientBackground() {
       <canvas ref={canvasRef} className="particles-canvas" aria-hidden="true" />
 
       <div className="meteor-background" aria-hidden="true">
-        {METEORS.map((m, idx) => (
+        {METEORS.map((/** @type {any} */ m, /** @type {number} */ idx) => (
           <span
             key={idx}
             className="meteor"

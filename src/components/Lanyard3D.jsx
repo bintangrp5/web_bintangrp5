@@ -4,6 +4,14 @@ import { portfolioData } from '../data/portfolioData';
 import cardFrontImg from '../assets/lanyard-front.jpg';
 import cardBackImg from '../assets/lanyard-back.jpg';
 
+/**
+ * @param {any} path
+ * @param {number} x
+ * @param {number} y
+ * @param {number} width
+ * @param {number} height
+ * @param {number} radius
+ */
 function createRoundedRectPath(path, x, y, width, height, radius) {
   const r = Math.min(radius, width / 2, height / 2);
   path.moveTo(x + r, y);
@@ -17,12 +25,24 @@ function createRoundedRectPath(path, x, y, width, height, radius) {
   path.quadraticCurveTo(x, y, x + r, y);
 }
 
+/**
+ * @param {number} width
+ * @param {number} height
+ * @param {number} radius
+ */
 function createRoundedRectShape(width, height, radius) {
   const shape = new THREE.Shape();
   createRoundedRectPath(shape, -width / 2, -height / 2, width, height, radius);
   return shape;
 }
 
+/**
+ * @param {number} x
+ * @param {number} y
+ * @param {number} width
+ * @param {number} height
+ * @param {number} radius
+ */
 function createHolePath(x, y, width, height, radius) {
   const path = new THREE.Path();
   const r = Math.min(radius, width / 2, height / 2);
@@ -39,6 +59,11 @@ function createHolePath(x, y, width, height, radius) {
   return path;
 }
 
+/**
+ * @param {number} width
+ * @param {number} height
+ * @param {number} radius
+ */
 function createNormalizedRoundedCardGeo(width, height, radius) {
   const shape = createRoundedRectShape(width, height, radius);
   const geo = new THREE.ShapeGeometry(shape, 16);
@@ -59,6 +84,11 @@ function createStrapTexture() {
   canvas.width = 256;
   canvas.height = 1024;
   const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    const fallbackTex = new THREE.CanvasTexture(canvas);
+    fallbackTex.colorSpace = THREE.SRGBColorSpace;
+    return fallbackTex;
+  }
 
   // Deep matte dark lanyard fabric
   ctx.fillStyle = '#0c1326';
@@ -95,6 +125,12 @@ function createStrapTexture() {
   return texture;
 }
 
+/**
+ * @param {any} curve
+ * @param {number} segments
+ * @param {number} halfWidth
+ * @param {number} twistEndAngle
+ */
 function createFlatRibbonGeometry(curve, segments, halfWidth, twistEndAngle) {
   const positions = [];
   const uvs = [];
@@ -136,6 +172,7 @@ function createFlatRibbonGeometry(curve, segments, halfWidth, twistEndAngle) {
 }
 
 export default function Lanyard3D() {
+  /** @type {any} */
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -147,31 +184,43 @@ export default function Lanyard3D() {
       h: container.clientHeight || 680,
     });
 
-    const getCameraZ = (w) => {
-      if (w < 420) return 11.2;
-      if (w < 768) return 10.3;
+    /**
+     * @param {number} w
+     * @param {number} h
+     */
+    const getCameraZ = (w, h) => {
+      const aspect = w / Math.max(h, 1);
+      if (w < 420 || aspect < 0.72) return 13.8;
+      if (w < 768 || aspect < 1.15) return 15.2;
       return 9.4;
     };
 
+    /**
+     * @param {number} w
+     * @param {any} cam
+     */
     const getRestLayout = (w, cam) => {
-      const isMobile = window.innerWidth < 768;
-      if (isMobile) {
-        return { x: 0, y: -0.4 };
+      if (window.innerWidth < 768) {
+        return { x: 0, y: -0.35, scale: 1 };
+      }
+      if (cam.aspect < 1.15) {
+        return { x: 0.95, y: -0.2, scale: 0.76 };
       }
       const vFovRad = THREE.MathUtils.degToRad(cam.fov);
       const visH = 2 * Math.tan(vFovRad / 2) * cam.position.z;
       const visW = visH * cam.aspect;
       const containerFrac = Math.min(1, 1240 / Math.max(w, 1));
       return {
-        x: visW * containerFrac * 0.23,
+        x: visW * containerFrac * 0.24,
         y: -0.25,
+        scale: 1,
       };
     };
 
     let { w: width, h: height } = getSize();
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-    camera.position.set(0, 0.35, getCameraZ(width));
+    camera.position.set(0, 0.35, getCameraZ(width, height));
 
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
@@ -268,7 +317,7 @@ export default function Lanyard3D() {
     // Subtle frosted plastic rim outline so the rounded outer edge reads clearly against dark space
     const rimPoints = holderShape.getPoints(48);
     const rimLineGeo = new THREE.BufferGeometry().setFromPoints(
-      rimPoints.map((pt) => new THREE.Vector3(pt.x, pt.y, 0))
+      rimPoints.map((/** @type {any} */ pt) => new THREE.Vector3(pt.x, pt.y, 0))
     );
     const rimLineMat = new THREE.LineBasicMaterial({
       color: 0x94a3b8,
@@ -398,9 +447,11 @@ export default function Lanyard3D() {
       metalness: 0.08,
       side: THREE.DoubleSide,
     });
+    /** @type {any} */
     let strapMesh = null;
 
     const initialLayout = getRestLayout(width, camera);
+    cardGroup.scale.setScalar(initialLayout.scale);
     const anchorTop = new THREE.Vector3(initialLayout.x, 5.5, -0.15);
     const restPos = new THREE.Vector3(initialLayout.x, initialLayout.y, 0);
     const pos = restPos.clone();
@@ -410,8 +461,14 @@ export default function Lanyard3D() {
     let targetRotY = 0;
     let isFlipping = true;
 
+    /**
+     * @param {any} cardPos
+     * @param {any} cardQuat
+     * @param {number} spinAngle
+     */
     const updateStrap = (cardPos, cardQuat, spinAngle) => {
-      const buckleWorld = new THREE.Vector3(0, outerH / 2 + 0.28, 0)
+      const cardScale = cardGroup.scale.x || 1;
+      const buckleWorld = new THREE.Vector3(0, (outerH / 2 + 0.28) * cardScale, 0)
         .applyQuaternion(cardQuat)
         .add(cardPos);
 
@@ -427,7 +484,7 @@ export default function Lanyard3D() {
       );
 
       const curve = new THREE.CatmullRomCurve3([anchorTop, mid1, mid2, buckleWorld]);
-      const geo = createFlatRibbonGeometry(curve, 36, 0.16, spinAngle);
+      const geo = createFlatRibbonGeometry(curve, 36, 0.16 * cardScale, spinAngle);
       if (!strapMesh) {
         strapMesh = new THREE.Mesh(geo, strapMat);
         scene.add(strapMesh);
@@ -459,6 +516,10 @@ export default function Lanyard3D() {
       return list;
     };
 
+    /**
+     * @param {number} clientX
+     * @param {number} clientY
+     */
     const isInsideCanvas = (clientX, clientY) => {
       const rect = renderer.domElement.getBoundingClientRect();
       if (
@@ -476,6 +537,7 @@ export default function Lanyard3D() {
       return true;
     };
 
+    /** @param {any} e */
     const onPointerDown = (e) => {
       if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') {
         return;
@@ -503,6 +565,7 @@ export default function Lanyard3D() {
       }
     };
 
+    /** @param {any} e */
     const onPointerMove = (e) => {
       const inside = isInsideCanvas(e.clientX, e.clientY);
       if (isPointerDownOnCard) {
@@ -570,11 +633,12 @@ export default function Lanyard3D() {
       width = size.w;
       height = size.h;
       camera.aspect = width / height;
-      camera.position.z = getCameraZ(width);
+      camera.position.z = getCameraZ(width, height);
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
 
       const layout = getRestLayout(width, camera);
+      cardGroup.scale.setScalar(layout.scale);
       anchorTop.x = layout.x;
       restPos.set(layout.x, layout.y, 0);
     };
@@ -583,6 +647,7 @@ export default function Lanyard3D() {
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
 
+    /** @type {number} */
     let animId;
     const startTime = performance.now();
     let lastTime = startTime;

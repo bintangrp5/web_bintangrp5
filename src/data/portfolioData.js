@@ -307,12 +307,21 @@ export const portfolioData = {
   leadership: [
     {
       id: 'lead-1',
+      slug: 'divisi-sosial-himaprodi-ti',
       title: 'Divisi Sosial — HIMAPRODI Teknik Informatika',
       organization: 'Politeknik Harapan Bersama',
+      roleType: 'Pengurus Divisi',
       date: '2024 – 2025',
-      description:
+      shortDesc:
         'Menginisiasi dan mengoordinasikan program kerja sosial kemahasiswaan, kolaborasi lintas divisi, serta komunikasi eksternal organisasi.',
-      skills: ['Leadership', 'Teamwork', 'Communication'],
+      fullDesc:
+        'Sebagai anggota Divisi Sosial HIMAPRODI Teknik Informatika, saya terlibat dalam perencanaan dan pelaksanaan program kerja sosial kemahasiswaan, penggalangan dana/bantuan sosial, serta koordinasi lintas divisi dan pihak eksternal agar kegiatan berjalan tertib dan tepat sasaran.',
+      skills: ['Koordinasi Tim', 'Program Sosial', 'Komunikasi Eksternal', 'Kolaborasi'],
+      highlights: [
+        'Menginisiasi dan mengoordinasikan program kerja sosial serta kegiatan penggalangan dana mahasiswa',
+        'Berkolaborasi lintas divisi untuk kelancaran teknis dan administrasi kegiatan',
+        'Menjaga komunikasi eksternal dengan pihak terkait selama pelaksanaan program',
+      ],
       image: createCertificatePreview({
         title: 'Divisi Sosial HIMAPRODI TI',
         issuer: 'Politeknik Harapan Bersama',
@@ -320,20 +329,60 @@ export const portfolioData = {
         category: 'LEADERSHIP & COMMUNITY',
         accent: '#38bdf8',
       }),
+      images: [
+        certOrmawaImg,
+        createCertificatePreview({
+          title: 'Divisi Sosial HIMAPRODI TI',
+          issuer: 'Politeknik Harapan Bersama',
+          date: '2024 – 2025',
+          category: 'LEADERSHIP & COMMUNITY',
+          accent: '#38bdf8',
+        }),
+      ],
     },
     {
       id: 'lead-2',
+      slug: 'panitia-pkkmb-2024',
       title: 'Panitia PKKMB 2024',
       organization: 'Politeknik Harapan Bersama',
+      roleType: 'Kepanitiaan & MC',
       date: 'Sep 2024',
-      description:
+      shortDesc:
         'Terlibat aktif dalam kepanitiaan Pengenalan Kehidupan Kampus Mahasiswa Baru (PKKMB) untuk pendampingan peserta dan kelancaran operasional acara.',
-      skills: ['Event Management', 'Problem Solving', 'Public Speaking'],
+      fullDesc:
+        'Berperan dalam kepanitiaan PKKMB 2024 untuk mendukung alur orientasi mahasiswa baru, mendampingi peserta, serta membantu kelancaran jalannya sesi dan komunikasi acara di lapangan.',
+      skills: ['Event Support', 'Public Speaking / MC', 'Problem Solving', 'Teamwork'],
+      highlights: [
+        'Mendampingi peserta dan menjaga alur kegiatan mahasiswa baru selama rangkaian PKKMB',
+        'Membantu koordinasi teknis serta penanganan kendala di lapangan secara cepat',
+        'Berperan dalam komunikasi acara termasuk tugas pembawa acara / MC',
+      ],
+      image: certPkkmbImg,
+      images: [certPkkmbImg],
+      docUrl: certPkkmbPdf,
+    },
+    {
+      id: 'lead-3',
+      slug: 'volunteer-dan-crew-eo-komunitas',
+      title: 'Volunteer & Tim Inti Crew EO',
+      organization: 'Kegiatan Seni, Pendidikan, Budaya & Olahraga (Area Tegal)',
+      roleType: 'Volunteer & Crew EO',
+      date: '2024 – Sekarang',
+      shortDesc:
+        'Terlibat sebagai volunteer dan tim inti crew Event Organizer pada berbagai kegiatan seni, pendidikan, budaya, dan olahraga.',
+      fullDesc:
+        'Selain organisasi kampus, saya juga aktif sebagai volunteer dan bagian dari tim inti crew EO pada sejumlah acara komunitas di bidang seni, pendidikan, budaya, dan olahraga—membantu persiapan teknis, koordinasi lapangan, serta dukungan operasional acara.',
+      skills: ['Crew EO', 'Volunteer', 'Koordinasi Lapangan', 'Adaptabilitas'],
+      highlights: [
+        'Berperan sebagai volunteer dan tim inti crew EO lintas kategori acara (seni, pendidikan, budaya, olahraga)',
+        'Membantu persiapan operasional, alur peserta/pengunjung, dan koordinasi antar-tim saat acara berlangsung',
+        'Menjaga ritme kerja lapangan yang responsif dan terstruktur dari tahap persiapan hingga selesai',
+      ],
       image: createCertificatePreview({
-        title: 'Panitia PKKMB 2024',
-        issuer: 'Politeknik Harapan Bersama',
-        date: 'SEPTEMBER 2024',
-        category: 'VOLUNTEER & COMMITTEE',
+        title: 'Volunteer & Tim Inti Crew EO',
+        issuer: 'Seni, Pendidikan, Budaya & Olahraga',
+        date: '2024 – 2026',
+        category: 'COMMUNITY & EVENT CREW',
         accent: '#10b981',
       }),
     },

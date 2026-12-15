@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 
+/**
+ * @param {{ onFinish?: () => void }} props
+ */
 export default function WelcomeScreen({ onFinish }) {
   const [progress, setProgress] = useState(0);
   const [leaving, setLeaving] = useState(false);
@@ -8,12 +11,16 @@ export default function WelcomeScreen({ onFinish }) {
   useEffect(() => {
     document.body.style.overflow = 'hidden';
 
+    /** @type {number} */
     let frameId;
+    /** @type {any} */
     let leaveTimer;
+    /** @type {any} */
     let unmountTimer;
     const duration = 1150;
     const start = performance.now();
 
+    /** @param {number} now */
     const tick = (now) => {
       const elapsed = now - start;
       const ratio = Math.min(1, elapsed / duration);

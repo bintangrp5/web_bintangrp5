@@ -11,6 +11,9 @@ import {
 import { portfolioData } from '../data/portfolioData';
 import { sfx } from '../utils/sfx';
 
+/**
+ * @param {{ onNavigate: (section: string) => void, onSelectPortfolioTab: (tab: string) => void }} props
+ */
 export default function AboutSection({ onNavigate, onSelectPortfolioTab }) {
   const stats = [
     {
@@ -123,9 +126,11 @@ export default function AboutSection({ onNavigate, onSelectPortfolioTab }) {
 
         <div className="about-bio-col">
           <div className="about-bio-copy">
-            {portfolioData.about.paragraphs.map((paragraph, idx) => (
-              <p key={idx}>{paragraph}</p>
-            ))}
+            {portfolioData.about.paragraphs.map(
+              (/** @type {string} */ paragraph, /** @type {number} */ idx) => (
+                <p key={idx}>{paragraph}</p>
+              )
+            )}
           </div>
 
           <button
@@ -147,34 +152,38 @@ export default function AboutSection({ onNavigate, onSelectPortfolioTab }) {
       <div className="edu-exp-grid gs-reveal">
         <div>
           <h3 className="sub-block-title">Education</h3>
-          {portfolioData.education.map((edu, idx) => (
-            <div key={idx} className="dark-glass-card edu-card">
-              <div className="edu-logo-box">
-                <GraduationCap size={24} />
+          {portfolioData.education.map(
+            (/** @type {any} */ edu, /** @type {number} */ idx) => (
+              <div key={idx} className="dark-glass-card edu-card">
+                <div className="edu-logo-box">
+                  <GraduationCap size={24} />
+                </div>
+                <div>
+                  <div className="edu-title">{edu.school}</div>
+                  <div className="edu-sub">{edu.program}</div>
+                  <div className="edu-period">{edu.period}</div>
+                </div>
               </div>
-              <div>
-                <div className="edu-title">{edu.school}</div>
-                <div className="edu-sub">{edu.program}</div>
-                <div className="edu-period">{edu.period}</div>
-              </div>
-            </div>
-          ))}
+            )
+          )}
         </div>
 
         <div>
           <h3 className="sub-block-title">Experience</h3>
-          {portfolioData.experience.map((exp, idx) => (
-            <div key={idx} className="dark-glass-card edu-card">
-              <div className="edu-logo-box">
-                <Briefcase size={24} />
+          {portfolioData.experience.map(
+            (/** @type {any} */ exp, /** @type {number} */ idx) => (
+              <div key={idx} className="dark-glass-card edu-card">
+                <div className="edu-logo-box">
+                  <Briefcase size={24} />
+                </div>
+                <div>
+                  <div className="edu-title">{exp.company}</div>
+                  <div className="edu-sub">{exp.role}</div>
+                  <div className="edu-period">{exp.period}</div>
+                </div>
               </div>
-              <div>
-                <div className="edu-title">{exp.company}</div>
-                <div className="edu-sub">{exp.role}</div>
-                <div className="edu-period">{exp.period}</div>
-              </div>
-            </div>
-          ))}
+            )
+          )}
         </div>
       </div>
 
@@ -196,7 +205,7 @@ export default function AboutSection({ onNavigate, onSelectPortfolioTab }) {
                 onSelectPortfolioTab(stat.tab);
                 onNavigate('Portofolio');
               }}
-              onKeyDown={(e) => {
+              onKeyDown={(/** @type {any} */ e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
                   onSelectPortfolioTab(stat.tab);

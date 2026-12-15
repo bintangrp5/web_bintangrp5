@@ -5,6 +5,9 @@ import { sfx } from '../utils/sfx';
 import Lanyard3D from './Lanyard3D';
 import { SocialBrandIcon } from './SocialIcons';
 
+/**
+ * @param {{ onNavigate: (section: string) => void }} props
+ */
 export default function HeroSection({ onNavigate }) {
   const roles = portfolioData.hero.roles;
   const [roleIndex, setRoleIndex] = useState(0);
@@ -13,6 +16,7 @@ export default function HeroSection({ onNavigate }) {
 
   useEffect(() => {
     const currentRole = roles[roleIndex] || '';
+    /** @type {any} */
     let timeout;
 
     if (!isDeleting && typedText.length < currentRole.length) {
@@ -28,7 +32,7 @@ export default function HeroSection({ onNavigate }) {
     } else {
       timeout = setTimeout(() => {
         setIsDeleting(false);
-        setRoleIndex((prev) => (prev + 1) % roles.length);
+        setRoleIndex((/** @type {number} */ prev) => (prev + 1) % roles.length);
       }, 90);
     }
 
@@ -84,7 +88,7 @@ export default function HeroSection({ onNavigate }) {
             <div className="hero-find-me-row">
               <div className="find-me-label">FIND ME</div>
               <div className="social-square-row">
-                {portfolioData.socials.map((item) => {
+                {portfolioData.socials.map((/** @type {any} */ item) => {
                   const isMail = item.url.startsWith('mailto:');
                   return (
                     <a

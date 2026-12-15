@@ -3,6 +3,9 @@ import { portfolioData } from '../data/portfolioData';
 import { sfx } from '../utils/sfx';
 import { SocialBrandIcon } from './SocialIcons';
 
+/**
+ * @param {{ onNavigate: (section: string) => void }} props
+ */
 export default function Footer({ onNavigate }) {
   const scrollToTop = () => {
     sfx.playClick();
@@ -36,7 +39,7 @@ export default function Footer({ onNavigate }) {
                   key={nav.id}
                   href={`/#${nav.id}`}
                   className="footer-nav-link"
-                  onClick={(e) => {
+                  onClick={(/** @type {any} */ e) => {
                     e.preventDefault();
                     sfx.playClick();
                     onNavigate(nav.id);
@@ -51,7 +54,7 @@ export default function Footer({ onNavigate }) {
           <div>
             <h4 className="footer-col-title">TERHUBUNG</h4>
             <div className="social-square-row">
-              {portfolioData.socials.map((item) => {
+              {portfolioData.socials.map((/** @type {any} */ item) => {
                 const isMail = item.url.startsWith('mailto:');
                 return (
                   <a
