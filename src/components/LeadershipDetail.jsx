@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ChevronRight,
@@ -27,11 +28,30 @@ import { sfx } from '../utils/sfx';
  */
 
 /**
+ * @param {LeadershipItem | null | undefined} item
+ * @returns {string[]}
+ */
+function getGalleryImages(item) {
+  if (Array.isArray(item?.images) && item.images.length > 0) {
+    return item.images;
+  }
+  return item?.image ? [item.image] : [];
+}
+
+/**
  * @param {{ item: LeadershipItem | null | undefined, onBack: () => void }} props
  */
 export default function LeadershipDetail({ item, onBack }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [item]);
+
   if (!item) return null;
 
+  const images = getGalleryImages(item);
+  const currentImage = images[activeIndex] || item.image || '';
   const points = item.highlights || item.features || [];
   const tags = item.skills || [];
   const descriptionText =
@@ -107,9 +127,67 @@ export default function LeadershipDetail({ item, onBack }) {
         </div>
 
         <div>
-          <div className="dark-glass-card detail-preview-frame">
-            <img src={item.image} alt={item.title} />
-          </div>
+          {currentImage && (
+            <div className="dark-glass-card detail-preview-frame">
+              <img
+                key={currentImage}
+                src={currentImage}
+                alt={`${item.title} - foto ${activeIndex + 1}`}
+              />
+            </div>
+          )}
+
+          {images.length > 1 && (
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: 10,
+                marginTop: 12,
+                marginBottom: 20,
+              }}
+            >
+              {images.map((/** @type {string} */ imgSrc, /** @type {number} */ idx) => {
+                const isSelected = idx === activeIndex;
+                return (
+                  <button
+                    key={`${idx}-${imgSrc}`}
+                    type="button"
+                    aria-label={`Pilih foto ${idx + 1} dari ${item.title}`}
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      sfx.playSwitch();
+                      setActiveIndex(idx);
+                    }}
+                    style={{
+                      width: 72,
+                      height: 52,
+                      padding: 0,
+                      borderRadius: 10,
+                      overflow: 'hidden',
+                      cursor: 'pointer',
+                      border: isSelected
+                        ? '2px solid #38bdf8'
+                        : '1px solid rgba(255, 255, 255, 0.16)',
+                      opacity: isSelected ? 1 : 0.72,
+                      background: 'rgba(15, 23, 42, 0.65)',
+                    }}
+                  >
+                    <img
+                      src={imgSrc}
+                      alt={`${item.title} thumbnail ${idx + 1}`}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        display: 'block',
+                      }}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {points.length > 0 && (
             <div className="dark-glass-card detail-features-box">

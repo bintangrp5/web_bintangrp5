@@ -24,6 +24,9 @@ import projSakuHijauImg1 from '../assets/projects/sakuhijau (1).png';
 import projSakuHijauImg2 from '../assets/projects/sakuhijau (2).png';
 import projSakuHijauImg3 from '../assets/projects/sakuhijau (3).png';
 import projSakuHijauImg4 from '../assets/projects/sakuhijau (4).png';
+import sofsHMPTI1 from '../assets/softskill/hmpti(1).jpg';
+import sofsHMPTI2 from '../assets/softskill/hmpti_divsos(2).jpg';
+import sofsHMPTI3 from '../assets/softskill/hmpti_divsos(3).jpg';
 import { createCertificatePreview } from '../utils/visualAssets';
 
 // Edit this file to customize your personal info, projects, education, certificates, and socials.
@@ -167,6 +170,7 @@ export const portfolioData = {
         'Modul analisis tren YouTube untuk rekomendasi konten relaksasi/produktivitas',
       ],
       repoUrl: 'https://github.com/nisszhra/smartworklife_mobile.git',
+      playStoreUrl: 'https://play.google.com/store/apps/details?id=com.hn.smartworklife',
     },
     {
       slug: 'peduli-kulit',
@@ -322,23 +326,10 @@ export const portfolioData = {
         'Berkolaborasi lintas divisi untuk kelancaran teknis dan administrasi kegiatan',
         'Menjaga komunikasi eksternal dengan pihak terkait selama pelaksanaan program',
       ],
-      image: createCertificatePreview({
-        title: 'Divisi Sosial HIMAPRODI TI',
-        issuer: 'Politeknik Harapan Bersama',
-        date: '2024 – 2025',
-        category: 'LEADERSHIP & COMMUNITY',
-        accent: '#38bdf8',
-      }),
-      images: [
-        certOrmawaImg,
-        createCertificatePreview({
-          title: 'Divisi Sosial HIMAPRODI TI',
-          issuer: 'Politeknik Harapan Bersama',
-          date: '2024 – 2025',
-          category: 'LEADERSHIP & COMMUNITY',
-          accent: '#38bdf8',
-        }),
+      image: sofsHMPTI1,
+      images: [sofsHMPTI1, sofsHMPTI2, sofsHMPTI3
       ],
+      docUrl: certOrmawaImg,
     },
     {
       id: 'lead-2',
@@ -358,7 +349,7 @@ export const portfolioData = {
         'Berperan dalam komunikasi acara termasuk tugas pembawa acara / MC',
       ],
       image: certPkkmbImg,
-      images: [certPkkmbImg],
+      images: [certPkkmbImg, projElektronikArImg],
       docUrl: certPkkmbPdf,
     },
     {

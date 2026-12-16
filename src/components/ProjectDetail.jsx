@@ -5,10 +5,14 @@ import {
   ExternalLink,
   Layers,
   BookOpen,
+  Smartphone,
 } from 'lucide-react';
 import { GitHubIcon } from './SocialIcons';
 import { sfx } from '../utils/sfx';
 
+/**
+ * @param {{ project: any, onBack: () => void }} props
+ */
 export default function ProjectDetail({ project, onBack }) {
   if (!project) return null;
 
@@ -50,6 +54,18 @@ export default function ProjectDetail({ project, onBack }) {
               >
                 <ExternalLink size={17} />
                 <span>Live Demo</span>
+              </a>
+            )}
+            {project.playStoreUrl && (
+              <a
+                href={project.playStoreUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="hero-btn-primary"
+                onClick={() => sfx.playClick()}
+              >
+                <Smartphone size={17} />
+                <span>Google Play</span>
               </a>
             )}
             {project.repoUrl && (

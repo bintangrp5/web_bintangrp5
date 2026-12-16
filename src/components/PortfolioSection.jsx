@@ -21,11 +21,21 @@ const TABS = [
 ];
 
 /**
- * @param {{ project: any }} props
+ * @param {any} item
+ * @returns {string[]}
  */
-function ProjectImageCarousel({ project }) {
-  /** @type {string[]} */
-  const images = project.images?.length ? project.images : [project.image];
+function getItemImages(item) {
+  if (Array.isArray(item?.images) && item.images.length > 0) {
+    return item.images;
+  }
+  return item?.image ? [item.image] : [];
+}
+
+/**
+ * @param {{ item: any, wrapClassName?: string }} props
+ */
+function ImageCarousel({ item, wrapClassName = 'project-thumb-wrap' }) {
+  const images = getItemImages(item);
   const [activeIndex, setActiveIndex] = useState(0);
 
   /**
@@ -42,11 +52,11 @@ function ProjectImageCarousel({ project }) {
   };
 
   return (
-    <div className="project-thumb-wrap">
+    <div className={wrapClassName}>
       <img
         key={images[activeIndex]}
         src={images[activeIndex]}
-        alt={`${project.title} - gambar ${activeIndex + 1}`}
+        alt={`${item.title} - gambar ${activeIndex + 1}`}
         loading="lazy"
       />
 
@@ -110,6 +120,13 @@ export default function PortfolioSection({
 }) {
   /** @type {[any, any]} */
   const [selectedCertificate, setSelectedCertificate] = useState(null);
+  const [modalImageIndex, setModalImageIndex] = useState(0);
+
+  const modalImages = selectedCertificate ? getItemImages(selectedCertificate) : [];
+
+  useEffect(() => {
+    setModalImageIndex(0);
+  }, [selectedCertificate]);
 
   useEffect(() => {
     /** @param {KeyboardEvent} e */
@@ -130,6 +147,16 @@ export default function PortfolioSection({
     } else {
       setSelectedCertificate(item);
     }
+  };
+
+  /** @param {number} direction */
+  const changeModalImage = (direction) => {
+    if (modalImages.length <= 1) return;
+    sfx.playSwitch();
+    setModalImageIndex(
+      (/** @type {number} */ current) =>
+        (current + direction + modalImages.length) % modalImages.length
+    );
   };
 
   return (
@@ -179,7 +206,7 @@ export default function PortfolioSection({
                 onOpenProject(project);
               }}
             >
-              <ProjectImageCarousel project={project} />
+              <ImageCarousel item={project} />
               <div className="project-card-head">
                 <h3 className="project-title">{project.title}</h3>
                 <button
@@ -264,13 +291,7 @@ export default function PortfolioSection({
                 }
               }}
             >
-              <div className="cert-img-wrap">
-                <img src={item.image} alt={item.title} loading="lazy" />
-                <div className="cert-overlay">
-                  <Maximize2 size={24} />
-                  <span>Lihat Detail</span>
-                </div>
-              </div>
+              <ImageCarousel item={item} wrapClassName="cert-img-wrap" />
               <div className="cert-meta">
                 <div className="cert-title">{item.title}</div>
                 <div className="cert-issuer">
@@ -338,7 +359,10 @@ export default function PortfolioSection({
           aria-label="Sertifikat"
           onClick={() => setSelectedCertificate(null)}
         >
-          <div className="dark-glass-card cert-modal-box" onClick={(/** @type {any} */ e) => e.stopPropagation()}>
+          <div
+            className="dark-glass-card cert-modal-box"
+            onClick={(/** @type {any} */ e) => e.stopPropagation()}
+          >
             <button
               type="button"
               className="cert-modal-close"
@@ -350,11 +374,55 @@ export default function PortfolioSection({
             >
               <X size={20} />
             </button>
-            <img
-              src={selectedCertificate.image}
-              alt={selectedCertificate.title}
-              className="cert-modal-img"
-            />
+
+            <div style={{ position: 'relative' }}>
+              <img
+                src={modalImages[modalImageIndex] || selectedCertificate.image}
+                alt={`${selectedCertificate.title} - gambar ${modalImageIndex + 1}`}
+                className="cert-modal-img"
+              />
+
+              {modalImages.length > 1 && (
+                <div className="project-image-controls" style={{ opacity: 1, pointerEvents: 'auto' }}>
+                  <button
+                    type="button"
+                    className="project-image-arrow prev"
+                    aria-label="Gambar sebelumnya"
+                    onClick={() => changeModalImage(-1)}
+                  >
+                    <ChevronLeft size={18} />
+                  </button>
+
+                  <button
+                    type="button"
+                    className="project-image-arrow next"
+                    aria-label="Gambar selanjutnya"
+                    onClick={() => changeModalImage(1)}
+                  >
+                    <ChevronRight size={18} />
+                  </button>
+
+                  <div className="project-image-pagination">
+                    {modalImages.map((/** @type {string} */ _, /** @type {number} */ index) => (
+                      <button
+                        key={index}
+                        type="button"
+                        aria-label={`Lihat gambar ${index + 1}`}
+                        aria-current={modalImageIndex === index ? 'true' : undefined}
+                        className={`project-image-dot ${
+                          modalImageIndex === index ? 'active' : ''
+                        }`}
+                        onClick={() => {
+                          setModalImageIndex(index);
+                          sfx.playSwitch();
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div style={{ marginTop: 14, textAlign: 'center' }}>
               <div className="cert-title">{selectedCertificate.title}</div>
               <div className="cert-issuer">
