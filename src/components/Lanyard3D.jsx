@@ -191,27 +191,47 @@ export default function Lanyard3D() {
     const getCameraZ = (w, h) => {
       const aspect = w / Math.max(h, 1);
       if (w < 420 || aspect < 0.72) return 13.8;
-      if (w < 768 || aspect < 1.15) return 15.2;
+      if (w < 768) return 15.2;
+      if (aspect < 1.15) return 10.6;
       return 9.4;
     };
 
+    const outerWApprox = 2.29;
+    const outerHApprox = 3.36;
+
     /**
+     * Aligns the 3D lanyard directly to the rendered `.hero-lanyard-spacer` column
+     * so desktop, split-screen, and mobile-desktop viewports never overlap hero text.
      * @param {number} w
      * @param {any} cam
      */
     const getRestLayout = (w, cam) => {
-      if (window.innerWidth < 768) {
-        return { x: 0, y: -0.35, scale: 1 };
-      }
-      if (cam.aspect < 1.15) {
-        return { x: 0.95, y: -0.2, scale: 0.76 };
-      }
       const vFovRad = THREE.MathUtils.degToRad(cam.fov);
       const visH = 2 * Math.tan(vFovRad / 2) * cam.position.z;
       const visW = visH * cam.aspect;
+
+      const spacer = container.parentElement?.querySelector('.hero-lanyard-spacer');
+      if (spacer) {
+        const cRect = container.getBoundingClientRect();
+        const sRect = spacer.getBoundingClientRect();
+        if (sRect.width > 20 && cRect.width > 0) {
+          const centerPx = sRect.left + sRect.width / 2 - cRect.left;
+          const ndcX = (centerPx / cRect.width) * 2 - 1;
+          const worldX = ndcX * (visW / 2);
+          const spacerWorldW = (sRect.width / cRect.width) * visW;
+          const fitW = (spacerWorldW * 0.74) / outerWApprox;
+          const fitH = (visH * 0.64) / outerHApprox;
+          const scale = THREE.MathUtils.clamp(Math.min(1, fitW, fitH), 0.56, 1);
+          return { x: worldX, y: -0.22, scale };
+        }
+      }
+
+      if (window.innerWidth < 768) {
+        return { x: 0, y: -0.35, scale: 1 };
+      }
       const containerFrac = Math.min(1, 1240 / Math.max(w, 1));
       return {
-        x: visW * containerFrac * 0.24,
+        x: visW * containerFrac * 0.25,
         y: -0.25,
         scale: 1,
       };
@@ -452,7 +472,7 @@ export default function Lanyard3D() {
 
     const initialLayout = getRestLayout(width, camera);
     cardGroup.scale.setScalar(initialLayout.scale);
-    const anchorTop = new THREE.Vector3(initialLayout.x, 5.5, -0.15);
+    const anchorTop = new THREE.Vector3(initialLayout.x, 6.2, -0.15);
     const restPos = new THREE.Vector3(initialLayout.x, initialLayout.y, 0);
     const pos = restPos.clone();
     const vel = new THREE.Vector3(0, 0, 0);
@@ -646,6 +666,8 @@ export default function Lanyard3D() {
 
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
+    const spacerEl = container.parentElement?.querySelector('.hero-lanyard-spacer');
+    if (spacerEl) resizeObserver.observe(spacerEl);
 
     /** @type {number} */
     let animId;
