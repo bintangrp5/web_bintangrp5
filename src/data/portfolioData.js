@@ -27,7 +27,11 @@ import projSakuHijauImg4 from '../assets/projects/sakuhijau (4).png';
 import sofsHMPTI1 from '../assets/softskill/hmpti(1).jpg';
 import sofsHMPTI2 from '../assets/softskill/hmpti_divsos(2).jpg';
 import sofsHMPTI3 from '../assets/softskill/hmpti_divsos(3).jpg';
-import { createCertificatePreview } from '../utils/visualAssets';
+import sofstpk91 from '../assets/softskill/tpk(1).jpg';
+import sofstpk92 from '../assets/softskill/tpk(2).jpg';
+import sofstpk93 from '../assets/softskill/tpk(3).jpg';
+
+
 
 // Edit this file to customize your personal info, projects, education, certificates, and socials.
 export const portfolioData = {
@@ -311,6 +315,33 @@ export const portfolioData = {
   leadership: [
     {
       id: 'lead-1',
+      slug: 'volunteer-divisi-area-tpk9',
+      title: 'Divisi Area - Tegal Pesisir Karnaval',
+      organization: 'CresindO',
+      roleType: 'Volunteer & Crew EO',
+      date: '2023',
+      shortDesc:
+        'Pengalaman pertama sebagai volunteer Divisi Area pada acara budaya Tegal Pesisir Karnaval 9, menangani kesiapan venue, sterilitas area, dan koordinasi zona finish di hari H.',
+      fullDesc:
+        'Tegal Pesisir Karnaval 9 menjadi pengalaman pertama saya sebagai volunteer sekaligus salah satu fase paling berkesan dalam memahami alur acara budaya secara menyeluruh—mulai dari workshop pembuatan kostum, sesi foto, penilaian lomba, latihan, hingga pelaksanaan hari H. Sebagai anggota Divisi Area, saya membantu menyiapkan lokasi, memeriksa kondisi venue, menjaga kebersihan area utama, serta membatasi akses agar penonton atau pihak tidak berkepentingan tidak masuk ke zona acara. Pada hari H, saya dipercaya mengoordinasikan area finish di venue utama untuk mengatur alur peserta yang baru tiba maupun yang bersiap tampil kembali, sebuah amanah yang memperkuat rasa tanggung jawab dan kepercayaan diri saya di lapangan.',
+      skills: [
+        'Volunteer',
+        'Koordinasi Area',
+        'Crowd & Access Control',
+        'Event Budaya',
+      ],
+      highlights: [
+        'Memahami alur operasional acara budaya secara end-to-end (workshop kostum, sesi foto, penjurian, gladi/latihan, hingga hari H)',
+        'Menyiapkan dan menginspeksi kondisi venue serta menjaga kebersihan area utama sebelum dan selama kegiatan',
+        'Menerapkan kontrol akses area agar zona acara tetap steril dari penonton atau pihak tidak berkepentingan',
+        'Mengoordinasikan alur peserta di area finish venue utama saat kedatangan maupun persiapan tampil ulang pada hari H',
+      ],
+      image: sofstpk91,
+      images: [sofstpk91, sofstpk92, sofstpk93
+      ],
+    },
+    {
+      id: 'lead-2',
       slug: 'divisi-sosial-himaprodi-ti',
       title: 'Divisi Sosial — HIMAPRODI Teknik Informatika',
       organization: 'Politeknik Harapan Bersama',
@@ -332,7 +363,7 @@ export const portfolioData = {
       docUrl: certOrmawaImg,
     },
     {
-      id: 'lead-2',
+      id: 'lead-3',
       slug: 'panitia-pkkmb-2024',
       title: 'Panitia PKKMB 2024',
       organization: 'Politeknik Harapan Bersama',
@@ -351,31 +382,6 @@ export const portfolioData = {
       image: certPkkmbImg,
       images: [certPkkmbImg, projElektronikArImg],
       docUrl: certPkkmbPdf,
-    },
-    {
-      id: 'lead-3',
-      slug: 'volunteer-dan-crew-eo-komunitas',
-      title: 'Volunteer & Tim Inti Crew EO',
-      organization: 'Kegiatan Seni, Pendidikan, Budaya & Olahraga (Area Tegal)',
-      roleType: 'Volunteer & Crew EO',
-      date: '2024 – Sekarang',
-      shortDesc:
-        'Terlibat sebagai volunteer dan tim inti crew Event Organizer pada berbagai kegiatan seni, pendidikan, budaya, dan olahraga.',
-      fullDesc:
-        'Selain organisasi kampus, saya juga aktif sebagai volunteer dan bagian dari tim inti crew EO pada sejumlah acara komunitas di bidang seni, pendidikan, budaya, dan olahraga—membantu persiapan teknis, koordinasi lapangan, serta dukungan operasional acara.',
-      skills: ['Crew EO', 'Volunteer', 'Koordinasi Lapangan', 'Adaptabilitas'],
-      highlights: [
-        'Berperan sebagai volunteer dan tim inti crew EO lintas kategori acara (seni, pendidikan, budaya, olahraga)',
-        'Membantu persiapan operasional, alur peserta/pengunjung, dan koordinasi antar-tim saat acara berlangsung',
-        'Menjaga ritme kerja lapangan yang responsif dan terstruktur dari tahap persiapan hingga selesai',
-      ],
-      image: createCertificatePreview({
-        title: 'Volunteer & Tim Inti Crew EO',
-        issuer: 'Seni, Pendidikan, Budaya & Olahraga',
-        date: '2024 – 2026',
-        category: 'COMMUNITY & EVENT CREW',
-        accent: '#10b981',
-      }),
     },
   ],
   techStack: [
