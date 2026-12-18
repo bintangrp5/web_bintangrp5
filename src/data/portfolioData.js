@@ -341,7 +341,7 @@ export const portfolioData = {
         'Mengoordinasikan alur peserta di area finish venue utama saat kedatangan maupun persiapan tampil ulang pada hari H',
       ],
       image: sofstpk91,
-      images: [sofstpk91, sofstpk92, sofstpk93
+      images: [sofstpk92, sofstpk91, sofstpk93
       ],
     },
     {
@@ -411,7 +411,6 @@ export const portfolioData = {
         'Berperan dalam komunikasi acara termasuk tugas pembawa acara / MC',
       ],
       image: certPkkmbImg,
-      images: [certPkkmbImg, projElektronikArImg],
       docUrl: certPkkmbPdf,
     },
   ],
