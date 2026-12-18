@@ -30,6 +30,10 @@ import sofsHMPTI3 from '../assets/softskill/hmpti_divsos(3).jpg';
 import sofstpk91 from '../assets/softskill/tpk(1).jpg';
 import sofstpk92 from '../assets/softskill/tpk(2).jpg';
 import sofstpk93 from '../assets/softskill/tpk(3).jpg';
+import sofsPB1 from '../assets/softskill/pencoerian_balik(1).jpg';
+import sofsPB2 from '../assets/softskill/pencoerian_balik(2).jpg';
+import sofsPB3 from '../assets/softskill/pencoerian_balik(3).jpg';
+import sofsPB4 from '../assets/softskill/pencoerian_balik(4).jpg';
 
 
 
@@ -357,13 +361,40 @@ export const portfolioData = {
         'Berkolaborasi lintas divisi untuk kelancaran teknis dan administrasi kegiatan',
         'Menjaga komunikasi eksternal dengan pihak terkait selama pelaksanaan program',
       ],
-      image: sofsHMPTI1,
-      images: [sofsHMPTI1, sofsHMPTI2, sofsHMPTI3
+      image: sofsHMPTI2,
+      images: [sofsHMPTI2, sofsHMPTI1, sofsHMPTI3
       ],
       docUrl: certOrmawaImg,
     },
     {
       id: 'lead-3',
+      slug: 'clapper-film-action-pencoerian-balik',
+      title: 'Clapper — Film Action "PENCOERIAN BALIK"',
+      organization: 'CINEMAYOW_id (Kolaborasi Tim FTV UDINUS)',
+      roleType: 'Clapper (Production Crew)',
+      date: '2024',
+      shortDesc:
+        'Pengalaman perdana di produksi film action "PENCOERIAN BALIK" di Tegal sebagai clapper, mendampingi tim kolaborasi mahasiswa Film & Televisi UDINUS.',
+      fullDesc:
+        'Bergabung dalam produksi film pendek action heist "PENCOERIAN BALIK" di Tegal menjadi pengalaman pertama saya terjun langsung ke dunia perfilman. Diajak oleh rekan mahasiswa Film & Televisi (FTV) UDINUS yang mengerjakan proyek ini bersama timnya, saya dipercaya berperan sebagai clapper di lokasi syuting. Peran ini memberi banyak pelajaran berharga mengenai ketepatan sinkronisasi audio-visual, kedisiplinan antar-take, serta koordinasi cepat di tengah ritme produksi lapangan.',
+      skills: [
+        'Clapperboard / Slate',
+        'Koordinasi Lokasi Syuting',
+        'Sinkronisasi Take',
+        'Kolaborasi Tim Produksi',
+      ],
+      highlights: [
+        'Menjalankan fungsi clapper untuk menandai scene, take, dan sinkronisasi awal di set produksi',
+        'Mendukung kelancaran pergantian take serta komunikasi singkat antara sutradara, kamera, dan tim suara',
+        'Beradaptasi dengan alur kerja produksi film action berbasis lokasi sejarah di Tegal',
+        'Memperoleh pemahaman praktis pertama tentang disiplin dan ritme kerja industri perfilman',
+      ],
+      image: sofsPB1,
+      images: [sofsPB1, sofsPB2, sofsPB3, sofsPB4],
+      videoUrl: 'https://youtu.be/rjFVJL4bCus',
+    },
+    {
+      id: 'lead-4',
       slug: 'panitia-pkkmb-2024',
       title: 'Panitia PKKMB 2024',
       organization: 'Politeknik Harapan Bersama',
