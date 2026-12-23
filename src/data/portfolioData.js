@@ -34,6 +34,10 @@ import sofsPB1 from '../assets/softskill/pencoerian_balik(1).jpg';
 import sofsPB2 from '../assets/softskill/pencoerian_balik(2).jpg';
 import sofsPB3 from '../assets/softskill/pencoerian_balik(3).jpg';
 import sofsPB4 from '../assets/softskill/pencoerian_balik(4).jpg';
+import sofsPKKMB241 from '../assets/softskill/divacara_pkkmb2024(1).jpg';
+import sofsPKKMB242 from '../assets/softskill/divacara_pkkmb2024(2).jpg';
+import sofsPKKMB243 from '../assets/softskill/divacara_pkkmb2024(3).jpg';
+
 
 
 
@@ -410,7 +414,8 @@ export const portfolioData = {
         'Membantu koordinasi teknis serta penanganan kendala di lapangan secara cepat',
         'Berperan dalam komunikasi acara termasuk tugas pembawa acara / MC',
       ],
-      image: certPkkmbImg,
+      image: sofsPKKMB241,
+      images: [sofsPKKMB241, sofsPKKMB242, sofsPKKMB243],
       docUrl: certPkkmbPdf,
     },
   ],
